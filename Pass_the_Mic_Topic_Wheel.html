@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass the Mic: Topic Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#1b1446; --bg2:#2d1f6b;
+    --card:#ffffff; --ink:#22204a; --muted:#6b6894;
+    --p1:#ff5e7e; --p1d:#d93b5d;
+    --p2:#29c4e8; --p2d:#1497b8;
+    --gold:#ffc83d; --green:#3ccf8e; --purple:#9b6bff;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 700px at 50% -10%, #4a33a8 0%, var(--bg2) 40%, var(--bg1) 100%);
+    min-height:100vh;overflow-x:hidden;background-attachment:fixed;
+  }
+  /* stage lights */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(400px 500px at 15% 0%, rgba(255,94,126,.18), transparent 70%),
+      radial-gradient(400px 500px at 85% 0%, rgba(41,196,232,.18), transparent 70%);}
+  h1,h2,h3,.fred{font-family:'Fredoka','Nunito',sans-serif}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 20px 28px;position:relative}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  header h1{margin:0;color:#fff;font-size:2.1rem;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+  header h1 .spark{color:var(--gold)}
+  .hdr-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.05rem;border:none;border-radius:999px;
+    padding:10px 18px;cursor:pointer;transition:transform .12s, box-shadow .12s, filter .12s;
+    box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+  .btn.gold{background:var(--gold);color:#3b2a00}
+  .btn.white{background:#fff;color:var(--ink)}
+  .btn:disabled{opacity:.5;cursor:default;transform:none}
+
+  .grid{display:grid;grid-template-columns: 470px 1fr;gap:20px;align-items:start}
+  @media (max-width:1050px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:16px;backdrop-filter:blur(4px)}
+
+  /* deck toggle */
+  .deck{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:5px;gap:4px;margin:0 auto 10px;width:max-content}
+  .deck button{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1rem;border:none;background:transparent;color:#d9d4ff;
+    padding:8px 14px;border-radius:999px;cursor:pointer}
+  .deck button.on{background:#fff;color:var(--ink)}
+
+  /* wheel */
+  .wheel-box{position:relative;width:420px;height:420px;margin:6px auto 4px;max-width:100%}
+  #wheel{width:100%;height:100%;border-radius:50%;display:block;
+    transition:transform 4.2s cubic-bezier(.12,.75,.12,1);
+    box-shadow:0 0 0 10px #fff, 0 0 0 16px var(--gold), 0 18px 40px rgba(0,0,0,.45)}
+  .pointer{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--gold);
+    filter:drop-shadow(0 4px 2px rgba(0,0,0,.35));z-index:3}
+  .hub{position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff 0%,#ffe9a8 40%,var(--gold) 100%);border:6px solid #fff;
+    display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-weight:700;font-size:1.25rem;color:#5a3d00;
+    cursor:pointer;z-index:2;box-shadow:0 6px 14px rgba(0,0,0,.35);user-select:none}
+  .hub:active{transform:translate(-50%,-50%) scale(.95)}
+  .wheel-actions{display:flex;justify-content:center;gap:8px;margin-top:14px}
+
+  /* topic card */
+  .topic{margin-top:14px;background:var(--card);border-radius:var(--radius);padding:16px 18px;min-height:150px;position:relative;
+    box-shadow:0 10px 28px rgba(0,0,0,.3);transform-origin:top center}
+  .topic.pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.7) rotateX(60deg);opacity:0}70%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+  .topic .tag{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#e8f8ff;color:#0f7fa0}
+  .topic .tag.weird{background:#f2eaff;color:#6c3fd6}
+  .topic .tag.switch{background:#fff3d6;color:#9a6a00}
+  .topic h2{margin:8px 0 6px;font-size:1.6rem;display:flex;gap:10px;align-items:center}
+  .topic h2 .emo{font-size:2.2rem}
+  .topic .empty{color:var(--muted);font-weight:700;text-align:center;padding-top:34px;font-size:1.1rem}
+  .ideas{margin-top:8px}
+  .ideas summary{cursor:pointer;font-weight:800;color:var(--muted);list-style:none}
+  .ideas summary::before{content:"💡 "}
+  .ideas ul{margin:8px 0 0;padding-left:20px}
+  .ideas li{margin:4px 0;font-size:1.05rem}
+
+  /* mic stage */
+  .stage{display:flex;flex-direction:column;gap:14px}
+  .goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(0,0,0,.22);border-radius:18px;padding:10px 14px;color:#fff}
+  .goal .lbl{font-family:'Fredoka';font-size:1.15rem}
+  .stars{display:flex;gap:4px;flex-wrap:wrap}
+  .star{font-size:1.7rem;filter:grayscale(1) brightness(.6);transition:filter .3s, transform .3s}
+  .star.lit{filter:none;transform:scale(1.15)}
+  .goal select{font-family:'Fredoka';font-size:1rem;border-radius:10px;border:none;padding:4px 8px}
+
+  .mics{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mic{background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.12);border-radius:28px;padding:16px 14px 18px;text-align:center;
+    transition:all .35s;position:relative;opacity:.55;transform:scale(.96)}
+  .mic.live{opacity:1;transform:scale(1);background:rgba(255,255,255,.14)}
+  .mic.p1.live{border-color:var(--p1);box-shadow:0 0 0 4px rgba(255,94,126,.25),0 0 50px rgba(255,94,126,.45)}
+  .mic.p2.live{border-color:var(--p2);box-shadow:0 0 0 4px rgba(41,196,232,.25),0 0 50px rgba(41,196,232,.45)}
+  .name{font-family:'Fredoka';font-weight:700;font-size:1.6rem;color:#fff;outline:none;border-radius:10px;padding:2px 10px;display:inline-block;min-width:80px}
+  .name:focus{background:rgba(255,255,255,.15)}
+  .onair{display:inline-block;margin-top:6px;font-weight:800;font-size:.85rem;letter-spacing:1.5px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.5)}
+  .mic.live .onair{background:#ff3b3b;color:#fff;animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.55}}
+  .mic svg{width:150px;height:200px;display:block;margin:8px auto 0;cursor:pointer;transition:transform .2s}
+  .mic.live svg{animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+  .waves{height:34px;display:flex;justify-content:center;align-items:center;gap:5px;margin-top:4px}
+  .waves i{width:7px;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+  .mic.live .waves i{animation:wave .9s ease-in-out infinite}
+  .mic.p1.live .waves i{background:var(--p1)}
+  .mic.p2.live .waves i{background:var(--p2)}
+  .waves i:nth-child(2){animation-delay:.1s!important}.waves i:nth-child(3){animation-delay:.25s!important}
+  .waves i:nth-child(4){animation-delay:.4s!important}.waves i:nth-child(5){animation-delay:.15s!important}
+  .waves i:nth-child(6){animation-delay:.3s!important}.waves i:nth-child(7){animation-delay:.05s!important}
+  @keyframes wave{0%,100%{height:8px}50%{height:32px}}
+  .passrow{display:flex;justify-content:center;gap:8px;margin-top:10px;min-height:48px}
+  .mic:not(.live) .passrow{visibility:hidden}
+  .pass{font-family:'Fredoka';font-weight:600;font-size:1.05rem;border:none;border-radius:16px;padding:10px 14px;cursor:pointer;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .pass:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .p1 .pass{background:var(--p1d)} .p2 .pass{background:var(--p2d)}
+  .count{color:rgba(255,255,255,.75);font-weight:700;margin-top:8px;font-size:.95rem}
+
+  /* flying mic */
+  .flyer{position:fixed;font-size:3rem;pointer-events:none;z-index:50;transition:all .6s cubic-bezier(.5,-0.3,.5,1.3)}
+
+  /* trail */
+  .trail-box{background:rgba(0,0,0,.22);border-radius:18px;padding:10px 14px;color:#fff}
+  .trail-box h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .trail{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;align-items:center}
+  .bead{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    box-shadow:0 3px 0 rgba(0,0,0,.3);animation:beadIn .35s ease}
+  .bead.p1{background:var(--p1)} .bead.p2{background:var(--p2)}
+  .bead.sw{background:var(--gold)}
+  @keyframes beadIn{from{transform:scale(0)}to{transform:scale(1)}}
+  .legend{font-size:.85rem;color:rgba(255,255,255,.7);font-weight:600}
+
+  /* helpers */
+  .helpers{background:#fff;border-radius:20px;padding:12px 14px}
+  .helpers h3{margin:0 0 8px;font-size:1.1rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-weight:700;padding:7px 12px;border-radius:999px;font-size:1rem;border:2px solid;cursor:default}
+  .chip.hold{border-color:#ffb3c2;background:#fff0f3}
+  .chip.back{border-color:#a8e6f6;background:#ecfaff}
+  .chip.keep{border-color:#c9b5ff;background:#f5f0ff}
+  .helpers .row{margin-bottom:8px}
+  .helpers .rowlbl{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+
+  /* switch alert */
+  .switchbtn{background:var(--gold);color:#3b2a00}
+  .banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:30px;padding:26px 40px;
+    text-align:center;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+  .banner.show{transform:translate(-50%,-50%) scale(1)}
+  .banner h2{margin:0 0 6px;font-size:2.4rem}
+  .banner p{margin:0 0 14px;font-size:1.2rem;font-weight:700;color:var(--muted)}
+  .shade{position:fixed;inset:0;background:rgba(10,5,30,.55);z-index:55;display:none}
+  .shade.show{display:block}
+
+  /* adult notes */
+  .notes{position:fixed;right:0;top:0;height:100%;width:380px;max-width:92vw;background:#fff;z-index:70;padding:22px;
+    transform:translateX(105%);transition:transform .3s;overflow:auto;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+  .notes.open{transform:none}
+  .notes h2{margin-top:0}
+  .notes li{margin:6px 0}
+  .notes .x{position:absolute;right:16px;top:14px}
+
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:65}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <h1><span>🎤</span> Pass the Mic <span class="spark">✦</span></h1>
+    <div class="hdr-btns">
+      <button class="btn ghost" id="soundBtn" title="Sound on/off">🔊 Sound</button>
+      <button class="btn ghost" id="resetBtn">↺ New chat</button>
+      <button class="btn white" id="notesBtn">For adults</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: wheel + topic -->
+    <div class="panel">
+      <div class="deck" id="deck">
+        <button data-deck="everyday">Everyday</button>
+        <button data-deck="mix" class="on">Mix it up</button>
+        <button data-deck="weird">Weird &amp; wonderful</button>
+      </div>
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="840" height="840"></canvas>
+        <div class="hub" id="hub">SPIN</div>
+      </div>
+      <div class="wheel-actions">
+        <button class="btn gold" id="spinBtn">🎡 Spin the wheel</button>
+        <button class="btn ghost" id="shuffleBtn" title="New set of topics on the wheel">🔀 New topics</button>
+      </div>
+
+      <div class="topic" id="topic">
+        <div class="empty">Spin the wheel to pick a topic!</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: mics -->
+    <div class="stage">
+      <div class="goal">
+        <div class="lbl">Keep the chat going for
+          <select id="goalSel">
+            <option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option>
+          </select> turns</div>
+        <div class="stars" id="stars"></div>
+      </div>
+
+      <div class="mics">
+        <div class="mic p1 live" id="mic1">
+          <div class="name" contenteditable="true" spellcheck="false" id="name1">Player 1</div><br>
+          <span class="onair">ON AIR</span>
+          <svg viewBox="0 0 150 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="g1" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffc2cf"/><stop offset="1" stop-color="#ff5e7e"/></radialGradient>
+              <linearGradient id="h1" x1="0" x2="1"><stop offset="0" stop-color="#3a3560"/><stop offset=".5" stop-color="#6d68a3"/><stop offset="1" stop-color="#2a2550"/></linearGradient>
+            </defs>
+            <rect x="58" y="92" width="34" height="96" rx="14" fill="url(#h1)"/>
+            <rect x="52" y="86" width="46" height="18" rx="6" fill="#ff5e7e"/>
+            <circle cx="75" cy="52" r="46" fill="url(#g1)"/>
+            <g stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none">
+              <path d="M38 40 Q75 28 112 40"/><path d="M32 56 Q75 44 118 56"/><path d="M36 72 Q75 60 114 72"/>
+              <path d="M58 9 Q50 52 58 95"/><path d="M92 9 Q100 52 92 95"/><path d="M75 6 L75 98"/>
+            </g>
+          </svg>
+          <div class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="passrow">
+            <button class="pass" data-kind="q" title="I asked a question">❓ Pass</button>
+            <button class="pass" data-kind="c" title="I made a comment">💬 Pass</button>
+          </div>
+          <div class="count" id="count1">0 turns</div>
+        </div>
+
+        <div class="mic p2" id="mic2">
+          <div class="name" contenteditable="true" spellcheck="false" id="name2">Player 2</div><br>
+          <span class="onair">ON AIR</span>
+          <svg viewBox="0 0 150 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="g2" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#bfefff"/><stop offset="1" stop-color="#29c4e8"/></radialGradient>
+            </defs>
+            <rect x="58" y="92" width="34" height="96" rx="14" fill="url(#h1)"/>
+            <rect x="52" y="86" width="46" height="18" rx="6" fill="#29c4e8"/>
+            <circle cx="75" cy="52" r="46" fill="url(#g2)"/>
+            <g stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none">
+              <path d="M38 40 Q75 28 112 40"/><path d="M32 56 Q75 44 118 56"/><path d="M36 72 Q75 60 114 72"/>
+              <path d="M58 9 Q50 52 58 95"/><path d="M92 9 Q100 52 92 95"/><path d="M75 6 L75 98"/>
+            </g>
+          </svg>
+          <div class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="passrow">
+            <button class="pass" data-kind="q" title="I asked a question">❓ Pass</button>
+            <button class="pass" data-kind="c" title="I made a comment">💬 Pass</button>
+          </div>
+          <div class="count" id="count2">0 turns</div>
+        </div>
+      </div>
+
+      <div class="trail-box">
+        <h3><span>Our conversation</span>
+          <span style="display:flex;gap:8px;align-items:center">
+            <span class="legend">❓ question &nbsp; 💬 comment &nbsp; 🔀 switch</span>
+            <button class="btn switchbtn" id="switchBtn" style="padding:6px 12px;font-size:.95rem">🔀 Switch!</button>
+          </span>
+        </h3>
+        <div class="trail" id="trail"></div>
+      </div>
+
+      <div class="helpers">
+        <h3>🧰 Helper words</h3>
+        <div class="row">
+          <div class="rowlbl">Hold my turn</div>
+          <div class="chips">
+            <span class="chip hold">Hang on…</span><span class="chip hold">Wait, I know…</span>
+            <span class="chip hold">So, um…</span><span class="chip hold">I mean…</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rowlbl">Keep it going</div>
+          <div class="chips">
+            <span class="chip keep">What about you?</span><span class="chip keep">Why?</span>
+            <span class="chip keep">Me too!</span><span class="chip keep">That reminds me…</span><span class="chip keep">No way!</span>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <div class="rowlbl">Lost? Get back in</div>
+          <div class="chips">
+            <span class="chip back">Wait, what are we talking about?</span><span class="chip back">Did you say…?</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="banner" id="banner">
+  <h2 id="bannerTitle">🎉 Great chat!</h2>
+  <p id="bannerText"></p>
+  <button class="btn gold" id="bannerBtn">Spin again 🎡</button>
+</div>
+
+<aside class="notes" id="notes">
+  <button class="btn white x" id="notesClose" style="box-shadow:none;border:2px solid #ddd">✕</button>
+  <h2 class="fred">For adults</h2>
+  <p><b>How to play</b></p>
+  <ol>
+    <li>Click the names to type in who is playing.</li>
+    <li>Spin the wheel. Whoever has the mic starts the chat on that topic.</li>
+    <li>When you finish your turn, pass the mic. Press <b>❓ Pass</b> if you asked a question or <b>💬 Pass</b> if you made a comment. Pressing the space bar also passes the mic (as a comment).</li>
+    <li>Fill the stars by keeping the chat going for the number of turns set at the top.</li>
+  </ol>
+  <p><b>Ideas for using it</b></p>
+  <ul>
+    <li>The trail shows the balance of questions and comments. If it is mostly ❓, challenge him to add a comment before asking (“Me too! I…”).</li>
+    <li>The idea prompts on each card are hidden. Leave them closed unless he gets stuck.</li>
+    <li><b>Switch!</b> Partway through, change topic without warning. He presses 🔀 Switch! (or says “Switch!”) when he notices. Then talk about how he could tell, and practise “Wait, what are we talking about?”</li>
+    <li>The 🎲 Wild card on the wheel asks the adult to do a sneaky switch during that chat.</li>
+    <li>Speed it up gradually: shorter gaps before passing, or a quicker pace once he is confident.</li>
+    <li>Weird &amp; wonderful topics have no right answer, so they are good for building on the other person’s ideas.</li>
+  </ul>
+  <p><b>Keyboard</b>: Space = pass the mic, S = spin, W = switch.</p>
+</aside>
+
+<script>
+/* ---------------- TOPICS ---------------- */
+const EVERYDAY = [
+  {e:"🍕", s:"Food", t:"Favourite food", q:["What is the best thing you have eaten this week?","What food would you never, ever eat?","Who makes the best dinner in your house?"]},
+  {e:"🧱", s:"Lego", t:"Building things", q:["What is the best thing you have ever built?","What would you build if you had a million bricks?","Do you follow the instructions or make your own?"]},
+  {e:"⚽", s:"Football", t:"Football", q:["Who is your favourite player? Why?","Do you like playing or watching more?","What happened in the last match you saw?"]},
+  {e:"❄️", s:"Winter", t:"Snow and winter", q:["What is the best thing to do in the snow?","Snowball fight or snowman?","What do you like about winter?"]},
+  {e:"📅", s:"Weekend", t:"The weekend", q:["What did you do last weekend?","What would be the perfect weekend?","Do you like busy weekends or lazy ones?"]},
+  {e:"🐶", s:"Pets", t:"Pets and animals", q:["Do you have a pet? What is it like?","What pet would you love to have?","What is the funniest animal?"]},
+  {e:"🎮", s:"Games", t:"Games", q:["What game are you playing at the moment?","What makes a game fun?","Who do you like playing with?"]},
+  {e:"🏫", s:"School", t:"School", q:["What is the best part of the school day?","What do you play at break time?","If you could change one thing at school, what would it be?"]},
+  {e:"✈️", s:"Holidays", t:"Holidays and trips", q:["Where is the best place you have been?","Where would you love to go?","Beach or mountains?"]},
+  {e:"🎬", s:"Films", t:"Films and TV", q:["What is the last thing you watched?","What film could you watch again and again?","Who is a character you like? Why?"]},
+  {e:"🎂", s:"Birthdays", t:"Birthdays", q:["What was your best birthday?","What would your dream party be like?","What is the best present you have had?"]},
+  {e:"🎨", s:"Hobbies", t:"Things I'm good at", q:["What is something you are really good at?","How did you get good at it?","What would you like to learn next?"]},
+];
+const WEIRD = [
+  {e:"🦖", s:"Dino at school", t:"A dinosaur comes to school", w:1, q:["Which dinosaur would it be?","What would it do at lunchtime?","How would the teacher react?"]},
+  {e:"🐱", s:"Talking pet", t:"If your pet could talk", w:1, q:["What would it say first?","What secrets might it tell?","Would that be good or annoying?"]},
+  {e:"🐜", s:"Ant-sized", t:"You shrink to the size of an ant", w:1, q:["Where would you go first?","What would be scary?","How would you get back to normal?"]},
+  {e:"🍬", s:"New sweet", t:"Invent a brand new sweet", w:1, q:["What does it taste like?","What is it called?","Who would buy it?"]},
+  {e:"🌙", s:"Moon house", t:"Living on the moon", w:1, q:["What would you miss from Earth?","What would you do for fun?","What would you eat?"]},
+  {e:"🤖", s:"Robot helper", t:"A robot that does one job for you", w:1, q:["What job would it do?","What would you call it?","What could go wrong?"]},
+  {e:"⏰", s:"Time machine", t:"You have a time machine", w:1, q:["Past or future?","Who would you want to meet?","What would you bring back?"]},
+  {e:"👟", s:"Talking shoes", t:"If your shoes could talk", w:1, q:["Where have they been?","Would they complain?","What would they say about your feet?"]},
+  {e:"🍦", s:"Weird ice cream", t:"The weirdest ice cream flavour", w:1, q:["Would you try broccoli ice cream?","What flavour would you invent?","What is the worst flavour ever?"]},
+  {e:"🧑‍🏫", s:"Teacher swap", t:"Swap places with your teacher for a day", w:1, q:["What would you teach?","What rules would you change?","What would be hard about it?"]},
+  {e:"🦸", s:"Superpower", t:"A useless superpower", w:1, q:["What is the most useless superpower?","Would you rather fly or be invisible?","What would your hero name be?"]},
+  {e:"🍝", s:"Spaghetti rain", t:"It rains spaghetti for a day", w:1, q:["What would you do?","What would happen at school?","What food would you rather it rained?"]},
+];
+const WILD = {e:"🎲", s:"Wild card", t:"Wild card: you pick!", wild:1, q:["The person with the mic picks any topic.","Adult: do a sneaky topic switch partway through this chat.","Can the other person spot the switch?"]};
+
+const COLOURS = ["#ff5e7e","#ffc83d","#29c4e8","#3ccf8e","#9b6bff","#ff9a3d","#ff6fb5","#4f8bff"];
+
+let deck = "mix", segs = [], rot = 0, spinning = false;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildSegs(){
+  if(deck==="everyday") segs = shuffle(EVERYDAY).slice(0,9);
+  else if(deck==="weird") segs = shuffle(WEIRD).slice(0,9);
+  else segs = shuffle([...shuffle(EVERYDAY).slice(0,5), ...shuffle(WEIRD).slice(0,4)]);
+  segs.splice(Math.floor(Math.random()*segs.length),0,WILD);
+  drawWheel();
+}
+
+/* ---------------- WHEEL ---------------- */
+const cv = document.getElementById("wheel"), cx = cv.getContext("2d");
+function drawWheel(){
+  const W = cv.width, R = W/2, n = segs.length, a = Math.PI*2/n;
+  cx.clearRect(0,0,W,W);
+  segs.forEach((s,i)=>{
+    const start = -Math.PI/2 + i*a;
+    cx.beginPath(); cx.moveTo(R,R); cx.arc(R,R,R,start,start+a); cx.closePath();
+    cx.fillStyle = s.wild ? "#2a2160" : COLOURS[i%COLOURS.length]; cx.fill();
+    cx.strokeStyle="#fff"; cx.lineWidth=6; cx.stroke();
+    cx.save(); cx.translate(R,R); cx.rotate(start + a/2);
+    cx.textAlign="right"; cx.textBaseline="middle";
+    cx.font="64px 'Segoe UI Emoji','Apple Color Emoji',sans-serif";
+    cx.fillText(s.e, R-26, 0);
+    cx.fillStyle = s.wild ? "#ffc83d" : "#fff";
+    cx.font="600 34px Fredoka, Nunito, sans-serif";
+    cx.shadowColor="rgba(0,0,0,.35)"; cx.shadowBlur=6;
+    cx.fillText(s.s, R-110, 0);
+    if(s.w){ const tw = cx.measureText(s.s).width; cx.font="26px sans-serif"; cx.fillText("✨", R-110 - tw - 10, 0); }
+    cx.restore();
+  });
+}
+
+function spin(){
+  if(spinning) return;
+  spinning = true; tick(true);
+  const n = segs.length, seg = 360/n, k = Math.floor(Math.random()*n);
+  const jitter = (Math.random()-.5)*seg*0.6;
+  const base = Math.ceil(rot/360)*360 + 360*5;
+  rot = base + (360 - (k*seg + seg/2)) + jitter;
+  cv.style.transform = `rotate(${rot}deg)`;
+  // ticking sound while spinning
+  let t=0; const iv=setInterval(()=>{t++; if(t<26) tick(); else clearInterval(iv)}, 80 + 0);
+  setTimeout(()=>{ spinning=false; showTopic(segs[k]); ding(); }, 4300);
+}
+
+function showTopic(s){
+  const el = document.getElementById("topic");
+  const tag = s.wild ? '<span class="tag switch">🎲 Wild card</span>' : s.w ? '<span class="tag weird">✨ Weird &amp; wonderful</span>' : '<span class="tag">Everyday</span>';
+  el.innerHTML = `${tag}<h2><span class="emo">${s.e}</span>${s.t}</h2>
+    <details class="ideas"><summary>${s.wild?"How it works":"Need an idea?"}</summary><ul>${s.q.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
+  if(s.wild) el.querySelector("details").open = true;
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  newChat(false);
+}
+
+/* ---------------- MICS ---------------- */
+let live = 1, turns = [0,0,0], log = [], goal = 6, celebrated = false;
+const trail = document.getElementById("trail");
+
+function renderStars(){
+  const box = document.getElementById("stars"); box.innerHTML="";
+  const total = log.filter(x=>x.who).length;
+  for(let i=0;i<goal;i++){const s=document.createElement("span");s.className="star"+(i<total?" lit":"");s.textContent="⭐";box.appendChild(s)}
+}
+function setLive(n){
+  live = n;
+  document.getElementById("mic1").classList.toggle("live", n===1);
+  document.getElementById("mic2").classList.toggle("live", n===2);
+}
+function pass(kind){
+  const from = live, to = live===1?2:1;
+  turns[from]++;
+  log.push({who:from, kind});
+  document.getElementById("count"+from).textContent = turns[from] + (turns[from]===1?" turn":" turns");
+  const b = document.createElement("div"); b.className="bead p"+from; b.textContent = kind==="q"?"❓":"💬"; trail.appendChild(b);
+  flyMic(from,to);
+  setLive(to); whoosh();
+  renderStars();
+  const total = log.filter(x=>x.who).length;
+  if(total>=goal && !celebrated){ celebrated=true; setTimeout(celebrate, 650); }
+}
+function flyMic(from,to){
+  const a = document.querySelector("#mic"+from+" svg").getBoundingClientRect();
+  const b = document.querySelector("#mic"+to+" svg").getBoundingClientRect();
+  const f = document.createElement("div"); f.className="flyer"; f.textContent="🎤";
+  f.style.left = (a.left+a.width/2-24)+"px"; f.style.top=(a.top+40)+"px";
+  document.body.appendChild(f);
+  requestAnimationFrame(()=>{ f.style.left=(b.left+b.width/2-24)+"px"; f.style.top=(b.top+40)+"px"; f.style.transform="rotate(360deg) scale(1.3)"; });
+  setTimeout(()=>f.remove(), 650);
+}
+function markSwitch(){
+  const b = document.createElement("div"); b.className="bead sw"; b.textContent="🔀"; trail.appendChild(b);
+  log.push({sw:1});
+  showBanner("🔀 Switch spotted!", "The topic changed. What are we talking about now?", "Keep chatting");
+  ding();
+}
+function newChat(resetNames){
+  turns=[0,0,0]; log=[]; celebrated=false; trail.innerHTML="";
+  document.getElementById("count1").textContent="0 turns";
+  document.getElementById("count2").textContent="0 turns";
+  setLive(1); renderStars();
+  if(resetNames){ document.getElementById("topic").innerHTML='<div class="empty">Spin the wheel to pick a topic!</div>'; }
+}
+
+/* ---------------- BANNER / CONFETTI ---------------- */
+function showBanner(title, text, btn){
+  document.getElementById("bannerTitle").textContent=title;
+  document.getElementById("bannerText").textContent=text;
+  document.getElementById("bannerBtn").textContent=btn;
+  document.getElementById("banner").classList.add("show");
+  document.getElementById("shade").classList.add("show");
+}
+function hideBanner(){document.getElementById("banner").classList.remove("show");document.getElementById("shade").classList.remove("show")}
+let bannerMode = "";
+function celebrate(){
+  const q = log.filter(x=>x.kind==="q").length, c = log.filter(x=>x.kind==="c").length;
+  bannerMode = "spin";
+  showBanner("🎉 Great chat!", `${goal} turns! ${q} question${q===1?"":"s"} and ${c} comment${c===1?"":"s"}.`, "Spin again 🎡");
+  confetti(); fanfare();
+}
+document.getElementById("bannerBtn").onclick = ()=>{ hideBanner(); if(bannerMode==="spin"){ bannerMode=""; spin(); } };
+document.getElementById("shade").onclick = hideBanner;
+
+const cc = document.getElementById("confetti"), ctx = cc.getContext("2d");
+function confetti(){
+  cc.width = innerWidth; cc.height = innerHeight;
+  const P = Array.from({length:160},()=>({x:Math.random()*cc.width,y:-20-Math.random()*cc.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,
+    r:5+Math.random()*6,c:COLOURS[Math.floor(Math.random()*COLOURS.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let f=0;(function loop(){ctx.clearRect(0,0,cc.width,cc.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()});
+    if(++f<220) requestAnimationFrame(loop); else ctx.clearRect(0,0,cc.width,cc.height);})();
+}
+
+/* ---------------- SOUND ---------------- */
+let soundOn = true, AC = null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } return AC }
+function tone(f,d,type="sine",v=.15,when=0){
+  if(!soundOn) return; const a=ac(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=f;
+  const t=a.currentTime+when; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d);
+}
+function tick(){ tone(900,.04,"square",.05) }
+function ding(){ tone(880,.25); tone(1320,.35,"sine",.12,.1) }
+function whoosh(){ tone(500,.12,"triangle",.1); tone(750,.12,"triangle",.1,.06) }
+function fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.14,i*.12)) }
+
+/* ---------------- WIRING ---------------- */
+document.getElementById("spinBtn").onclick = spin;
+document.getElementById("hub").onclick = spin;
+document.getElementById("shuffleBtn").onclick = ()=>{ if(!spinning) buildSegs() };
+document.querySelectorAll("#deck button").forEach(b=>b.onclick=()=>{
+  if(spinning) return;
+  document.querySelectorAll("#deck button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  deck=b.dataset.deck; buildSegs();
+});
+document.querySelectorAll(".pass").forEach(b=>b.onclick=()=>pass(b.dataset.kind));
+document.querySelectorAll(".mic svg").forEach((s,i)=>s.onclick=()=>{ if(live===i+1) pass("c") });
+document.getElementById("switchBtn").onclick = markSwitch;
+document.getElementById("resetBtn").onclick = ()=>newChat(true);
+document.getElementById("goalSel").onchange = e=>{ goal=+e.target.value; celebrated = log.filter(x=>x.who).length>=goal; renderStars() };
+document.getElementById("soundBtn").onclick = e=>{ soundOn=!soundOn; e.target.textContent = soundOn?"🔊 Sound":"🔇 Sound" };
+document.getElementById("notesBtn").onclick = ()=>document.getElementById("notes").classList.add("open");
+document.getElementById("notesClose").onclick = ()=>document.getElementById("notes").classList.remove("open");
+document.querySelectorAll(".name").forEach(n=>n.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();n.blur()} e.stopPropagation() }));
+document.addEventListener("keydown",e=>{
+  if(document.activeElement && document.activeElement.isContentEditable) return;
+  if(e.code==="Space"){ e.preventDefault(); if(document.getElementById("banner").classList.contains("show")) return; pass("c"); }
+  else if(e.key==="s"||e.key==="S") spin();
+  else if(e.key==="w"||e.key==="W") markSwitch();
+  else if(e.key==="Escape"){ hideBanner(); document.getElementById("notes").classList.remove("open"); }
+});
+
+buildSegs(); renderStars();
+if(document.fonts) document.fonts.ready.then(drawWheel);
+</script>
+</body>
+</html>
