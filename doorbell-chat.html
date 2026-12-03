@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doorbell Chat</title>
+<style>
+:root{
+  --bg:#0f1b2a; --panel:#172a40; --card:#1f3652; --line:#2c4a6e;
+  --teal:#2fd3c0; --amber:#ffb547; --rose:#ff7a7a; --green:#5fdc8b;
+  --text:#eef4fb; --muted:#9fb3c8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at 20% 0%,#1d3350 0,#0f1b2a 60%);color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{font-size:1.7rem;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 16px;font-size:1rem;cursor:pointer}
+nav{display:flex;gap:10px;flex-wrap:wrap;padding:0 28px 10px}
+nav button{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 18px 8px 8px;border-radius:999px;font-size:1rem;cursor:pointer;font-weight:600}
+nav button .dot{width:28px;height:28px;border-radius:50%;background:#33506f;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);display:grid;place-items:center;font-size:.85rem}
+nav button.active{border-color:var(--teal)}
+nav button.active .dot{background:var(--teal);color:#08201d;box-shadow:0 0 14px var(--teal)}
+main{padding:10px 28px 40px;max-width:1100px;margin:0 auto}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rule{background:rgba(47,211,192,.12);border:1px solid rgba(47,211,192,.4);border-radius:14px;padding:12px 18px;margin-bottom:18px;font-size:1.08rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.big{font-size:2rem;line-height:1.3;font-weight:700;margin:8px 0 18px}
+.label{text-transform:uppercase;letter-spacing:2px;font-size:.8rem;color:var(--amber);font-weight:700}
+.starter{display:inline-block;margin-top:6px;background:rgba(255,181,71,.12);border:1px dashed var(--amber);color:#ffd9a0;padding:10px 18px;border-radius:12px;font-size:1.25rem}
+.hide{display:none !important}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{background:var(--teal);color:#06201c;border:none;padding:12px 22px;border-radius:12px;font-size:1.05rem;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.amber{background:var(--amber);color:#2a1a00}
+.btn.rose{background:var(--rose);color:#2a0606}
+.btn.green{background:var(--green);color:#06210f}
+.counter{color:var(--muted);margin-top:16px;font-size:.95rem}
+.star{display:inline-flex;align-items:center;gap:8px;background:rgba(255,181,71,.15);color:var(--amber);border:1px solid var(--amber);padding:6px 14px;border-radius:999px;font-weight:700;margin-bottom:6px;cursor:pointer;user-select:none}
+.star.off{opacity:.45;border-style:dashed}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tile{padding:14px 20px;border-radius:12px;font-size:1.4rem;font-weight:700;background:var(--panel);border:2px solid var(--line)}
+.tile.q{background:var(--teal);color:#06201c;border-color:var(--teal)}
+.tile.v{border-color:var(--amber);color:var(--amber)}
+.tile.end{border-color:var(--rose);color:var(--rose)}
+.ideas{margin-top:10px;color:#cfe0f0;font-size:1.15rem;line-height:1.8}
+.feedback{margin-top:20px;padding:16px;border-radius:14px;font-size:1.2rem}
+.feedback.ok{background:rgba(95,220,139,.15);border:1px solid var(--green)}
+.feedback.no{background:rgba(255,122,122,.15);border:1px solid var(--rose)}
+/* tennis */
+.court{display:grid;grid-template-columns:1fr 80px 1fr;gap:0;align-items:stretch;margin-top:18px}
+.side{background:var(--card);border:1px solid var(--line);padding:24px;text-align:center;position:relative;min-height:230px}
+.side.left{border-radius:22px 0 0 22px}
+.side.right{border-radius:0 22px 22px 0}
+.net{background:repeating-linear-gradient(0deg,#2c4a6e 0 8px,transparent 8px 16px);width:6px;margin:0 auto}
+.name{font-size:1.4rem;font-weight:700}
+.score{font-size:4rem;font-weight:800;color:var(--teal);margin:6px 0}
+.ball{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7c2,#ffd23f 60%,#c9a200);box-shadow:0 0 14px #ffd23f;margin:0 auto 8px}
+.side .turn{font-size:.9rem;color:var(--amber);font-weight:700;letter-spacing:1px;text-transform:uppercase;min-height:1.2em}
+/* would you rather */
+.wyr{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:10px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:28px 20px;font-size:1.45rem;font-weight:700;cursor:pointer;min-height:150px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.opt:hover{border-color:var(--teal)}
+.opt.chosen{border-color:var(--amber);background:rgba(255,181,71,.12);box-shadow:0 0 18px rgba(255,181,71,.35)}
+.or{font-weight:800;color:var(--muted);font-size:1.2rem}
+/* timer */
+.timerwrap{display:flex;gap:30px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ring{position:relative;width:220px;height:220px}
+.ring svg{transform:rotate(-90deg)}
+.ring .time{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:800}
+.phase{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.phase.talk{color:var(--teal)}
+.phase.bell{color:var(--amber)}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:1rem}
+.ringflash{animation:flash .6s 2}
+@keyframes flash{50%{box-shadow:0 0 40px var(--amber)}}
+@media(max-width:700px){.wyr{grid-template-columns:1fr}.court{grid-template-columns:1fr 20px 1fr}.big{font-size:1.5rem}}
+.guide{position:fixed;right:0;top:0;height:100%;width:430px;max-width:94vw;background:#fff;color:#22304a;z-index:70;padding:24px;transform:translateX(105%);transition:transform .3s;overflow:auto;box-shadow:-10px 0 40px rgba(0,0,0,.4);line-height:1.5}
+.guide.open{transform:none}
+.guide h2{margin-top:0}
+.guide h3{margin:16px 0 4px;font-size:1.05rem}
+.guide p{margin:4px 0}
+.guide .x{position:absolute;right:16px;top:14px;border:1px solid #ccd;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:1rem}
+.name[contenteditable]{outline:none;border-radius:8px;padding:2px 8px}
+.name[contenteditable]:focus{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="54" height="70" viewBox="0 0 54 70" aria-hidden="true">
+      <rect x="3" y="3" width="48" height="64" rx="16" fill="#1f3652" stroke="#2fd3c0" stroke-width="3"/>
+      <circle cx="27" cy="20" r="7" fill="#0f1b2a" stroke="#9fb3c8" stroke-width="2"/>
+      <circle cx="27" cy="20" r="2.5" fill="#2fd3c0"/>
+      <circle cx="27" cy="46" r="11" fill="#2fd3c0"/>
+      <circle cx="27" cy="46" r="6" fill="#bff6ee"/>
+    </svg>
+    <div>
+      <h1>Doorbell Chat</h1>
+      <p>Home practice: talking, listening and asking questions</p>
+    </div>
+  </div>
+  <div>
+    <button class="iconbtn" id="ringBtn" title="Ring the bell">🔔 Ding dong</button>
+    <button class="iconbtn" id="muteBtn">Sound: on</button>
+    <button class="iconbtn" id="guideBtn" style="background:#2fd3c0;color:#06201c;font-weight:700">For grown-ups</button>
+  </div>
+</header>
+
+<nav id="nav">
+  <button data-p="expert" class="active"><span class="dot">1</span>Ask the Expert</button>
+  <button data-p="mistake"><span class="dot">2</span>Spot My Mistake</button>
+  <button data-p="tennis"><span class="dot">3</span>Conversation Tennis</button>
+  <button data-p="wyr"><span class="dot">4</span>Would You Rather</button>
+  <button data-p="switch"><span class="dot">5</span>Switch Minute</button>
+</nav>
+
+<main>
+
+<!-- 1. ASK THE EXPERT -->
+<section class="panel active" id="expert">
+  <div class="rule">The grown-up asks a question. You answer in a full sentence. Then you ask the grown-up a <b>where</b> or <b>when</b> question.</div>
+
+  <div class="card" id="expertQ">
+    <div class="star" id="fsStar">★ Full sentence round</div>
+    <div class="label" id="expertCount">Question 1</div>
+    <div class="big" id="expertText"></div>
+    <div class="starter hide" id="expertStarter"></div>
+    <div class="row">
+      <button class="btn alt" id="expertHint">Show sentence starter</button>
+      <button class="btn amber" id="expertTurn">Your turn to ask</button>
+      <button class="btn" id="expertNext">Next question ➜</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="expertAsk">
+    <div class="label">Your turn</div>
+    <div class="big" id="askTitle"></div>
+    <div class="tiles" id="askTiles"></div>
+    <div class="ideas hide" id="askIdeas"></div>
+    <div class="row">
+      <button class="btn alt" id="askIdeasBtn">Show ideas</button>
+      <button class="btn" id="askBack">Back to my questions ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SPOT MY MISTAKE -->
+<section class="panel" id="mistake">
+  <div class="rule">The grown-up reads a fact. Listen carefully. Are they right or wrong? If they are wrong, tell them why: <b>"That's wrong because..."</b></div>
+  <div class="card">
+    <div class="label" id="mistakeCount">Fact 1</div>
+    <div class="big" id="mistakeText"></div>
+    <div class="row" id="mistakeBtns">
+      <button class="btn green" data-a="true">✓ Right</button>
+      <button class="btn rose" data-a="false">✗ Wrong</button>
+    </div>
+    <div class="feedback hide" id="mistakeFb"></div>
+    <div class="row">
+      <button class="btn" id="mistakeNext">Next fact ➜</button>
+    </div>
+    <div class="counter" id="mistakeScore">Score: 0</div>
+  </div>
+</section>
+
+<!-- 3. CONVERSATION TENNIS -->
+<section class="panel" id="tennis">
+  <div class="rule">Hit the ball back! Say something about <b>what the other person just said</b> first, then add your own idea. A linked reply wins a point.</div>
+  <div class="card" style="padding:22px">
+    <div class="label">Topic</div>
+    <div class="big" id="tennisTopic" style="margin-bottom:6px"></div>
+    <button class="btn alt" id="tennisNewTopic">New topic</button>
+  </div>
+  <div class="court">
+    <div class="side left">
+      <div class="turn" id="turnZ">Your shot</div>
+      <div class="ball" id="ballZ"></div>
+      <div class="name" contenteditable="true" spellcheck="false">Me</div>
+      <div class="score" id="scoreZ">0</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn green" data-pt="Z">Linked reply +1</button>
+        <button class="btn alt" data-miss="Z">Pass</button>
+      </div>
+    </div>
+    <div><div class="net" style="height:100%"></div></div>
+    <div class="side right">
+      <div class="turn" id="turnM"></div>
+      <div class="ball hide" id="ballM"></div>
+      <div class="name" contenteditable="true" spellcheck="false">Grown-up</div>
+      <div class="score" id="scoreM">0</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn green" data-pt="M">Linked reply +1</button>
+        <button class="btn alt" data-miss="M">Pass</button>
+      </div>
+    </div>
+  </div>
+  <div class="row"><button class="btn alt" id="tennisReset">Reset scores</button></div>
+</section>
+
+<!-- 4. WOULD YOU RATHER -->
+<section class="panel" id="wyr">
+  <div class="rule">Pick one and say why: <b>"I'd rather... because..."</b> Then ask the grown-up which one they would choose.</div>
+  <div class="card">
+    <div class="label" id="wyrCount">Would you rather...</div>
+    <div class="wyr">
+      <div class="opt" id="optA"></div>
+      <div class="or">OR</div>
+      <div class="opt" id="optB"></div>
+    </div>
+    <div class="starter hide" id="wyrStarter" style="margin-top:22px"></div>
+    <div class="row">
+      <button class="btn amber" id="wyrAsk">Now ask the grown-up!</button>
+      <button class="btn" id="wyrNext">Next ➜</button>
+    </div>
+    <div class="ideas hide" id="wyrAskText">"Which one would <b>you</b> choose?"</div>
+  </div>
+</section>
+
+<!-- 5. SWITCH MINUTE -->
+<section class="panel" id="switch">
+  <div class="rule">First we chat about something else. When the doorbell rings, we get a doorbell minute!</div>
+  <div class="card" id="switchCard">
+    <div class="timerwrap">
+      <div class="ring">
+        <svg width="220" height="220">
+          <circle cx="110" cy="110" r="96" stroke="#2c4a6e" stroke-width="16" fill="none"/>
+          <circle id="ringArc" cx="110" cy="110" r="96" stroke="#2fd3c0" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="603.2" stroke-dashoffset="0"/>
+        </svg>
+        <div class="time" id="timeText">1:00</div>
+      </div>
+      <div style="max-width:420px">
+        <div class="phase talk" id="phaseText">Chat minute</div>
+        <div class="label">Let's talk about</div>
+        <div class="big" id="switchTopic" style="font-size:1.7rem"></div>
+        <div class="ideas" id="switchTip">Ask the grown-up a question about it, and answer their questions too.</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="swStart">Start</button>
+      <button class="btn alt" id="swReset">Reset</button>
+      <button class="btn alt" id="swTopic">New chat topic</button>
+      <select id="swLen">
+        <option value="30">30 seconds</option>
+        <option value="60" selected>1 minute</option>
+        <option value="90">90 seconds</option>
+        <option value="120">2 minutes</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<aside class="guide" id="guide">
+  <button class="x" id="guideClose">✕</button>
+  <h2>For grown-ups</h2>
+  <p>Doorbells and Alexa are a big motivator, so this page uses them to practise talking in full sentences, asking <b>where</b> and <b>when</b> questions, and listening to what the other person says. Pick one or two tabs per practice. Five to ten minutes is plenty.</p>
+  <h3>1. Ask the Expert</h3>
+  <p>Read the question out. Your child is the expert and answers in a full sentence. Use "Show sentence starter" only if they get stuck. Then press "Your turn to ask" so they ask you a where or when question. Check the word order: "Where <b>is</b> your doorbell?" and not "Your doorbell is where?"</p>
+  <h3>2. Spot My Mistake</h3>
+  <p>Read the fact out loud. Your child decides if you are right or wrong, and presses the button. If the fact is wrong, ask them to tell you why: "That's wrong because..."</p>
+  <h3>3. Conversation Tennis</h3>
+  <p>Chat about the topic. Only give a point when the reply is about <b>what the other person just said</b>, not a new idea out of nowhere. You can click the names to change them.</p>
+  <h3>4. Would You Rather</h3>
+  <p>Your child picks one and gives a reason with "because". Then they ask you which one you would choose, and listen to your answer.</p>
+  <h3>5. Switch Minute</h3>
+  <p>Press Start and chat about the everyday topic until the doorbell rings. Then you both get a doorbell minute as the reward.</p>
+  <h3>Tips</h3>
+  <p>If they answer with one word, model the full sentence and let them say it back. Keep it light and stop while it is still fun.</p>
+</aside>
+<script>
+/* ---------- sound ---------- */
+let muted=false, ctx=null;
+function chime(){
+  if(muted) return;
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    [[659.25,0],[523.25,0.45]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.value=f;
+      const s=ctx.currentTime+t;
+      g.gain.setValueAtTime(0.0001,s);
+      g.gain.exponentialRampToValueAtTime(0.35,s+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,s+1.1);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(s); o.stop(s+1.2);
+    });
+  }catch(e){}
+}
+document.getElementById("ringBtn").onclick=chime;
+document.getElementById("guideBtn").onclick=()=>document.getElementById("guide").classList.add("open");
+document.getElementById("guideClose").onclick=()=>document.getElementById("guide").classList.remove("open");
+document.getElementById("muteBtn").onclick=e=>{muted=!muted;e.target.textContent="Sound: "+(muted?"off":"on");};
+
+/* ---------- nav ---------- */
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.p).classList.add("active");
+});
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- 1. ask the expert ---------- */
+const expertQs=[
+ ["Which doorbell would you choose for my house? Why?","I would choose... because..."],
+ ["What's the difference between a normal doorbell and a video doorbell?","A video doorbell has..."],
+ ["Where is the best place to put a doorbell?","The best place is..."],
+ ["When is a video doorbell really useful?","It's useful when..."],
+ ["What can a doorbell camera see at night?","At night, it can..."],
+ ["What can Alexa do when someone rings the doorbell?","Alexa can..."],
+ ["What sound should my doorbell make? Why?","It should make... because..."],
+ ["Which is better, a wired doorbell or a wireless doorbell? Why?","I think... is better because..."],
+ ["What should I do if my doorbell stops working?","You should..."],
+ ["What's the best doorbell you've ever seen?","The best doorbell I've seen is..."],
+ ["Where did you see a doorbell you really liked?","I saw it at..."],
+ ["When did you first get interested in doorbells?","I got interested when..."]
+];
+const askWhere={title:"Ask the grown-up a WHERE question",tiles:[["Where","q"],["is / do / did","v"],["...","n"],["?","end"]],
+ ideas:["Where is your doorbell?","Where do you live?","Where do your parcels get left?","Where did you get your doorbell?"]};
+const askWhen={title:"Ask the grown-up a WHEN question",tiles:[["When","q"],["does / do / did","v"],["...","n"],["?","end"]],
+ ideas:["When does your doorbell ring the most?","When do your parcels come?","When did you get your doorbell?","When do you use Alexa?"]};
+let eOrder=shuffle(expertQs), eIdx=0, askToggle=0;
+const fsStar=document.getElementById("fsStar");
+fsStar.onclick=()=>fsStar.classList.toggle("off");
+function showExpert(){
+  const [q,s]=eOrder[eIdx];
+  document.getElementById("expertCount").textContent=`Question ${eIdx+1} of ${eOrder.length}`;
+  document.getElementById("expertText").textContent=q;
+  const st=document.getElementById("expertStarter");
+  st.textContent=s; st.classList.add("hide");
+  document.getElementById("expertHint").textContent="Show sentence starter";
+}
+document.getElementById("expertHint").onclick=e=>{
+  const st=document.getElementById("expertStarter");
+  st.classList.toggle("hide");
+  e.target.textContent=st.classList.contains("hide")?"Show sentence starter":"Hide sentence starter";
+};
+document.getElementById("expertNext").onclick=()=>{eIdx=(eIdx+1)%eOrder.length; if(eIdx===0) eOrder=shuffle(expertQs); showExpert();};
+document.getElementById("expertTurn").onclick=()=>{
+  const a=askToggle++%2===0?askWhere:askWhen;
+  document.getElementById("askTitle").textContent=a.title;
+  document.getElementById("askTiles").innerHTML=a.tiles.map(([t,c])=>`<span class="tile ${c}">${t}</span>`).join("");
+  const id=document.getElementById("askIdeas");
+  id.innerHTML=a.ideas.join("<br>"); id.classList.add("hide");
+  document.getElementById("askIdeasBtn").textContent="Show ideas";
+  document.getElementById("expertQ").classList.add("hide");
+  document.getElementById("expertAsk").classList.remove("hide");
+  chime();
+};
+document.getElementById("askIdeasBtn").onclick=e=>{
+  const id=document.getElementById("askIdeas");
+  id.classList.toggle("hide");
+  e.target.textContent=id.classList.contains("hide")?"Show ideas":"Hide ideas";
+};
+document.getElementById("askBack").onclick=()=>{
+  document.getElementById("expertAsk").classList.add("hide");
+  document.getElementById("expertQ").classList.remove("hide");
+  document.getElementById("expertNext").click();
+};
+showExpert();
+
+/* ---------- 2. spot my mistake ---------- */
+const facts=[
+ ["A Ring doorbell has a camera in it.",true,"Yes, Ring video doorbells have a camera so you can see who is at the door."],
+ ["Video doorbells can't record anything.",false,"Video doorbells can record video clips of people at the door."],
+ ["Doorbell cameras can't see anything in the dark.",false,"Most video doorbells have night vision, so they can see in the dark."],
+ ["A video doorbell can send a message to your phone when someone presses it.",true,"Yes, you get an alert on your phone."],
+ ["Some video doorbells let you talk to the person at the door.",true,"Yes, they have a speaker and a microphone."],
+ ["You don't need wifi for a video doorbell to send alerts to your phone.",false,"A video doorbell needs wifi to send alerts to your phone."],
+ ["Alexa can tell you when someone rings a Ring doorbell.",true,"Yes, an Alexa speaker can announce that someone is at the door."],
+ ["An Echo Show can show you who is at the door.",true,"Yes, the Echo Show has a screen, so it can show the doorbell camera."],
+ ["Wireless doorbells never need batteries or charging.",false,"Wireless doorbells need batteries, charging or a plug to work."],
+ ["Doorbells can only make one sound.",false,"Lots of doorbells let you choose different sounds or tunes."]
+];
+let fOrder=shuffle(facts), fIdx=0, fScore=0, answered=false;
+function showFact(){
+  const f=fOrder[fIdx];
+  document.getElementById("mistakeCount").textContent=`Fact ${fIdx+1} of ${fOrder.length}`;
+  document.getElementById("mistakeText").textContent=f[0];
+  document.getElementById("mistakeFb").classList.add("hide");
+  answered=false;
+}
+document.querySelectorAll("#mistakeBtns button").forEach(b=>b.onclick=()=>{
+  if(answered) return; answered=true;
+  const f=fOrder[fIdx], said=b.dataset.a==="true", ok=said===f[1];
+  if(ok){fScore++; chime();}
+  document.getElementById("mistakeScore").textContent="Score: "+fScore;
+  const fb=document.getElementById("mistakeFb");
+  fb.className="feedback "+(ok?"ok":"no");
+  fb.innerHTML=(ok?"<b>Well spotted!</b> ":"<b>Let's check.</b> ")+
+    (f[1]?"The fact was right. ":"The fact was wrong. ")+f[2]+
+    (f[1]?"":"<br><br>Can you tell me in a full sentence? <i>\"That's wrong because...\"</i>");
+});
+document.getElementById("mistakeNext").onclick=()=>{fIdx=(fIdx+1)%fOrder.length; if(fIdx===0){fOrder=shuffle(facts);} showFact();};
+showFact();
+
+/* ---------- 3. tennis ---------- */
+const topics=["Doorbell sounds","Alexa","Delivery drivers","Video doorbells","The best doorbell ever","What happens when the doorbell rings at your house","Smart speakers","Doorbells in shops and schools","A doorbell you'd invent"];
+let tOrder=shuffle(topics), tIdx=0, sc={Z:0,M:0}, holder="Z";
+function showTopic(){document.getElementById("tennisTopic").textContent=tOrder[tIdx];}
+document.getElementById("tennisNewTopic").onclick=()=>{tIdx=(tIdx+1)%tOrder.length;showTopic();};
+function setHolder(h){
+  holder=h;
+  document.getElementById("ballZ").classList.toggle("hide",h!=="Z");
+  document.getElementById("ballM").classList.toggle("hide",h!=="M");
+  document.getElementById("turnZ").textContent=h==="Z"?"Your shot":"";
+  document.getElementById("turnM").textContent=h==="M"?"Their shot":"";
+}
+document.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{
+  const p=b.dataset.pt; sc[p]++;
+  document.getElementById("score"+p).textContent=sc[p];
+  chime(); setHolder(p==="Z"?"M":"Z");
+});
+document.querySelectorAll("[data-miss]").forEach(b=>b.onclick=()=>setHolder(b.dataset.miss==="Z"?"M":"Z"));
+document.getElementById("tennisReset").onclick=()=>{sc={Z:0,M:0};document.getElementById("scoreZ").textContent=0;document.getElementById("scoreM").textContent=0;setHolder("Z");};
+showTopic(); setHolder("Z");
+
+/* ---------- 4. would you rather ---------- */
+const wyr=[
+ ["A doorbell that plays a song","A doorbell that talks to the visitor"],
+ ["A doorbell with a camera","A doorbell with a really loud chime"],
+ ["Answer the door yourself","Ask Alexa who is there"],
+ ["A doorbell that lights up in different colours","A doorbell with a different sound for each visitor"],
+ ["A doorbell that rings on your phone","A doorbell that rings on every Alexa in the house"],
+ ["A wired doorbell","A wireless doorbell"],
+ ["Design your own doorbell","Test new doorbells for a company"],
+ ["A doorbell on your bedroom door","No doorbell at home at all"]
+];
+let wOrder=shuffle(wyr), wIdx=0;
+function showWyr(){
+  const [a,b]=wOrder[wIdx];
+  document.getElementById("wyrCount").textContent=`Would you rather... (${wIdx+1} of ${wOrder.length})`;
+  const A=document.getElementById("optA"), B=document.getElementById("optB");
+  A.textContent=a; B.textContent=b; A.classList.remove("chosen"); B.classList.remove("chosen");
+  document.getElementById("wyrStarter").classList.add("hide");
+  document.getElementById("wyrAskText").classList.add("hide");
+}
+["optA","optB"].forEach(id=>document.getElementById(id).onclick=e=>{
+  document.getElementById("optA").classList.remove("chosen");
+  document.getElementById("optB").classList.remove("chosen");
+  e.currentTarget.classList.add("chosen");
+  const st=document.getElementById("wyrStarter");
+  st.textContent=`"I'd rather have ${e.currentTarget.textContent.charAt(0).toLowerCase()+e.currentTarget.textContent.slice(1)} because..."`;
+  if(/^(Answer|Ask|Design|Test)/.test(e.currentTarget.textContent)){
+    st.textContent=`"I'd rather ${e.currentTarget.textContent.charAt(0).toLowerCase()+e.currentTarget.textContent.slice(1)} because..."`;
+  }
+  if(/^No doorbell/.test(e.currentTarget.textContent)){st.textContent=`"I'd rather have no doorbell at home because..."`;}
+  st.classList.remove("hide");
+});
+document.getElementById("wyrAsk").onclick=()=>{document.getElementById("wyrAskText").classList.remove("hide");chime();};
+document.getElementById("wyrNext").onclick=()=>{wIdx=(wIdx+1)%wOrder.length; if(wIdx===0) wOrder=shuffle(wyr); showWyr();};
+showWyr();
+
+/* ---------- 5. switch minute ---------- */
+const chatTopics=["Your weekend","The weather today","Your favourite food","School this week","What you did yesterday","Something you're looking forward to","A film or TV show you like","The holidays","Your favourite place to go"];
+let cOrder=shuffle(chatTopics), cIdx=0, phase="talk", left=60, total=60, timer=null;
+const C=603.2, arc=document.getElementById("ringArc");
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function draw(){
+  document.getElementById("timeText").textContent=fmt(left);
+  arc.style.strokeDashoffset=C*(1-left/total);
+  arc.style.stroke=phase==="talk"?"#2fd3c0":"#ffb547";
+}
+function setPhase(p){
+  phase=p;
+  const pt=document.getElementById("phaseText");
+  if(p==="talk"){
+    pt.textContent="Chat minute"; pt.className="phase talk";
+    document.getElementById("switchTopic").textContent=cOrder[cIdx];
+    document.getElementById("switchTip").textContent="Ask the grown-up a question about it, and answer their questions too.";
+  }else{
+    pt.textContent="🔔 Doorbell minute!"; pt.className="phase bell";
+    document.getElementById("switchTopic").textContent="Anything about doorbells or Alexa";
+    document.getElementById("switchTip").textContent="Your choice! Tell the grown-up something, then ask them something.";
+  }
+}
+function stop(){clearInterval(timer);timer=null;document.getElementById("swStart").textContent="Start";}
+document.getElementById("swStart").onclick=()=>{
+  if(timer){stop();return;}
+  document.getElementById("swStart").textContent="Pause";
+  timer=setInterval(()=>{
+    left--; draw();
+    if(left<=0){
+      stop(); chime();
+      const card=document.getElementById("switchCard");
+      card.classList.remove("ringflash"); void card.offsetWidth; card.classList.add("ringflash");
+      if(phase==="talk"){setPhase("bell");}
+      else{cIdx=(cIdx+1)%cOrder.length; setPhase("talk");}
+      left=total; draw();
+    }
+  },1000);
+};
+document.getElementById("swReset").onclick=()=>{stop();total=+document.getElementById("swLen").value;left=total;setPhase("talk");draw();};
+document.getElementById("swTopic").onclick=()=>{cIdx=(cIdx+1)%cOrder.length; if(phase==="talk") setPhase("talk");};
+document.getElementById("swLen").onchange=()=>document.getElementById("swReset").click();
+setPhase("talk"); draw();
+</script>
+</body>
+</html>
