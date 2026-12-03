@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass the Mic Grand Prix: Home Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt:#2b2f36; --asphalt2:#353a42; --line:#f4f4f4;
+    --red:#e63946; --red-dark:#b51f2c; --blue:#1d7bd8; --blue-dark:#14589c;
+    --yellow:#ffc93c; --green:#2bb673; --bg:#14171c; --card:#ffffff; --text:#1d2128; --muted:#6b7280;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 30px}
+  .wrap{width:100%;max-width:980px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-family:'Russo One',sans-serif;font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+  h1 .flag{width:42px;height:30px;border-radius:4px;background:
+    conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/14px 14px;box-shadow:0 0 0 2px #fff}
+  .topics{display:flex;gap:6px;background:#22262d;padding:5px;border-radius:999px}
+  .topics button{font-family:inherit;font-weight:900;font-size:.95rem;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:transparent;color:#cfd3da}
+  .topics button.on{background:var(--yellow);color:#1d2128}
+
+  /* lap lights */
+  .laps{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .laps .label{font-family:'Russo One',sans-serif;font-size:1.15rem;min-width:120px}
+  .lights{display:flex;gap:6px;flex-wrap:wrap}
+  .light{width:26px;height:26px;border-radius:50%;background:#3a3f47;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);transition:background .3s,transform .3s}
+  .light.done{background:var(--green);transform:scale(1.08)}
+  .light.now{background:var(--yellow)}
+
+  /* track */
+  .track{position:relative;height:210px;border-radius:18px;overflow:hidden;background:var(--asphalt);
+    box-shadow:0 8px 0 #0b0d10}
+  .kerb{position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,var(--red) 0 34px,#fff 34px 68px)}
+  .kerb.top{top:0}.kerb.bottom{bottom:0}
+  .centre{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,var(--line) 0 40px,transparent 40px 80px);opacity:.55}
+  .garage{position:absolute;top:16px;bottom:16px;width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:1;transition:background .4s}
+  .garage.left{left:0;background:linear-gradient(90deg,rgba(29,123,216,.35),transparent)}
+  .garage.right{right:0;background:linear-gradient(270deg,rgba(230,57,70,.35),transparent)}
+  .garage.active.left{background:linear-gradient(90deg,rgba(29,123,216,.75),transparent)}
+  .garage.active.right{background:linear-gradient(270deg,rgba(230,57,70,.75),transparent)}
+  .helmet{width:64px;height:64px}
+  .name{font-family:'Russo One',sans-serif;font-size:1.15rem;text-shadow:0 2px 0 rgba(0,0,0,.4);outline:none;border-radius:6px;padding:0 4px}
+  .name:focus{background:rgba(255,255,255,.15)}
+  .name:empty:before{content:attr(data-ph);opacity:.6;font-size:.95rem}
+  .name:empty{min-width:90px;border:2px dashed rgba(255,255,255,.6)}
+
+  .car{position:absolute;top:50%;left:0;width:190px;height:110px;margin-top:-62px;z-index:2;
+    transition:transform 1.3s cubic-bezier(.55,.05,.3,1)}
+  .car .body{width:100%;height:100%;transition:transform .25s}
+  .car.facing-left .body{transform:scaleX(-1)}
+  .car.moving .body{animation:bump .18s infinite alternate}
+  @keyframes bump{to{translate:0 -2px}}
+  .smoke{position:absolute;bottom:14px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
+  .car.moving .smoke{animation:puff .45s infinite}
+  .car:not(.facing-left) .smoke{left:-6px}
+  .car.facing-left .smoke{right:-6px}
+  @keyframes puff{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.6) translateY(-8px)}}
+
+  /* card */
+  .card{margin-top:22px;background:var(--card);color:var(--text);border-radius:20px;padding:24px 26px 26px;box-shadow:0 8px 0 #0b0d10;min-height:250px;display:flex;flex-direction:column}
+  .who{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-weight:900;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:6px 14px;border-radius:999px}
+  .who.coach{background:var(--blue)}
+  .who.player{background:var(--red)}
+  .question{font-family:'Russo One',sans-serif;font-size:clamp(1.6rem,4.2vw,2.6rem);line-height:1.2;margin:16px 0 8px}
+  .question.small{font-size:clamp(1.1rem,2.6vw,1.5rem);color:var(--muted)}
+  .askback{display:none;margin-top:10px;align-self:flex-start;background:#fff6d9;border:3px dashed var(--yellow);border-radius:14px;padding:12px 18px;font-weight:900;font-size:clamp(1.2rem,3vw,1.7rem)}
+  .askback.show{display:block}
+  .askback small{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#a77b00;margin-bottom:2px}
+  .tip{color:var(--muted);font-weight:800;font-size:1rem;margin-top:6px}
+  .actions{margin-top:auto;padding-top:18px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .go{font-family:'Russo One',sans-serif;font-size:1.25rem;border:0;border-radius:14px;padding:14px 26px;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s}
+  .go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .go.to-player{background:var(--red)}
+  .go.to-coach{background:var(--blue)}
+  .go.next{background:var(--green)}
+  .go:disabled{opacity:.5;cursor:default}
+
+  /* finish */
+  .finish{display:none;text-align:center;padding:20px 10px}
+  .finish.show{display:block}
+  .finish .big{font-family:'Russo One',sans-serif;font-size:clamp(2rem,6vw,3.4rem);margin:8px 0}
+  .finish .flagbig{width:140px;height:96px;margin:0 auto 6px;border-radius:8px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/24px 24px;box-shadow:0 0 0 4px #fff;animation:wave 1s infinite alternate ease-in-out}
+  @keyframes wave{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .finish p{color:var(--muted);font-weight:800;font-size:1.1rem}
+
+  .note{background:#22262d;border-left:5px solid var(--yellow);border-radius:10px;padding:12px 16px;font-weight:800;font-size:1.05rem;line-height:1.45;margin-bottom:14px}
+  footer{margin-top:22px;text-align:center;color:#7d8590;font-weight:700;font-size:.85rem}
+  @media (max-width:640px){.garage{width:96px}.helmet{width:44px;height:44px}.car{width:130px;height:76px;margin-top:-44px}.track{height:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><span class="flag"></span>Pass the Mic Grand Prix</h1>
+    <div class="topics" id="topics">
+      <button data-t="weekend" class="on">Favourites</button>
+      <button data-t="school">My day</button>
+      <button data-t="mix">Mix</button>
+    </div>
+  </header>
+
+  <div class="note">🏁 Take turns. The grown-up asks the question and passes the mic. Your child answers and asks "What about you?" Then the grown-up answers too.</div>
+
+  <div class="laps">
+    <div class="label" id="lapLabel">Lap 1 / 8</div>
+    <div class="lights" id="lights"></div>
+  </div>
+
+  <div class="track" id="track">
+    <div class="kerb top"></div><div class="kerb bottom"></div><div class="centre"></div>
+
+    <div class="garage left active" id="gLeft">
+      <svg class="helmet" viewBox="0 0 64 64"><path d="M8 38a24 24 0 0 1 48-6v14H14a6 6 0 0 1-6-6z" fill="#1d7bd8"/><path d="M30 26h24v10H30z" fill="#0e2a47" rx="3"/><path d="M10 40h46v6H14a4 4 0 0 1-4-4z" fill="#14589c"/><circle cx="20" cy="30" r="4" fill="#fff" opacity=".6"/></svg>
+      <div class="name" id="coachName">Grown-up</div>
+    </div>
+    <div class="garage right" id="gRight">
+      <svg class="helmet" viewBox="0 0 64 64"><g transform="translate(64,0) scale(-1,1)"><path d="M8 38a24 24 0 0 1 48-6v14H14a6 6 0 0 1-6-6z" fill="#e63946"/><path d="M30 26h24v10H30z" fill="#3a0a10"/><path d="M10 40h46v6H14a4 4 0 0 1-4-4z" fill="#b51f2c"/><circle cx="20" cy="30" r="4" fill="#fff" opacity=".6"/></g></svg>
+      <div class="name" id="playerName" contenteditable="true" spellcheck="false" data-ph="Your name"></div>
+    </div>
+
+    <div class="car" id="car">
+      <span class="smoke"></span>
+      <svg class="body" viewBox="0 0 190 110">
+        <!-- microphone on a stand -->
+        <rect x="94" y="22" width="4" height="34" fill="#555"/>
+        <rect x="84" y="2" width="24" height="30" rx="12" fill="#3b3f46"/>
+        <rect x="87" y="5" width="18" height="24" rx="9" fill="#9aa1ab"/>
+        <path d="M89 10h14M89 15h14M89 20h14M89 25h14" stroke="#6b717a" stroke-width="1.6"/>
+        <path d="M80 22a16 16 0 0 0 32 0" fill="none" stroke="#3b3f46" stroke-width="3"/>
+        <!-- car -->
+        <path d="M12 82 L30 66 L70 62 L86 50 L118 50 L132 62 L168 66 L182 80 L182 90 L12 90 Z" fill="#ffc93c"/>
+        <path d="M86 50 L118 50 L128 62 L78 62 Z" fill="#1d2128"/>
+        <circle cx="103" cy="56" r="7" fill="#e63946"/>
+        <rect x="160" y="60" width="26" height="8" rx="2" fill="#1d2128"/>
+        <rect x="4" y="74" width="20" height="8" rx="2" fill="#1d2128"/>
+        <rect x="40" y="72" width="110" height="7" fill="#e63946"/>
+        <text x="98" y="86" text-anchor="middle" font-family="Russo One,sans-serif" font-size="12" fill="#1d2128">11</text>
+        <circle cx="45" cy="92" r="15" fill="#111"/><circle cx="45" cy="92" r="6" fill="#bbb"/>
+        <circle cx="152" cy="92" r="15" fill="#111"/><circle cx="152" cy="92" r="6" fill="#bbb"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+    <div id="play">
+      <span class="who coach" id="who">🎤 Grown-up asks</span>
+      <div class="question" id="q"></div>
+      <div class="askback" id="askback"><small>Now ask it back</small>"What about you?"</div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="finish" id="finish">
+      <div class="flagbig"></div>
+      <div class="big">Race complete!</div>
+      <p id="finishText">Great talking! You passed the mic all the way round.</p>
+    </div>
+    <div class="actions">
+      <span></span>
+      <button class="go to-player" id="go">Pass the mic ➜</button>
+    </div>
+  </div>
+
+  <footer>Two Can Talk · info@tctspeechtherapy.co.uk</footer>
+</div>
+
+<script>
+const BANK = {
+  weekend: [
+    "What is your favourite food?",
+    "What is your favourite game?",
+    "What is your favourite TV show?",
+    "What is your favourite drink?",
+    "What is your favourite colour?",
+    "What is your favourite animal?",
+    "What is your favourite car?",
+    "What is your favourite lesson?"
+  ],
+  school: [
+    "What do you do at the weekend?",
+    "What did you eat for lunch?",
+    "What will you do after speech and language?",
+    "What did you have for breakfast?",
+    "What will you have for dinner?",
+    "What do you do after school?",
+    "What do you do at break time?",
+    "What do you like to do at home?"
+  ]
+};
+const LAPS = 8;
+
+let topic = "weekend", deck = [], lap = 0, step = 0, busy = false;
+const $ = id => document.getElementById(id);
+const car = $("car"), track = $("track");
+const coach = () => "Grown-up";
+const player  = () => $("playerName").textContent.trim() || "Racer";
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){
+  deck = topic==="mix" ? shuffle([...BANK.weekend,...BANK.school]) : shuffle(BANK[topic]);
+}
+function lights(){
+  const l=$("lights"); l.innerHTML="";
+  for(let i=0;i<LAPS;i++){const d=document.createElement("div");d.className="light"+(i<lap?" done":i===lap?" now":"");l.appendChild(d)}
+  $("lapLabel").textContent = lap>=LAPS ? "Finished!" : `Lap ${lap+1} / ${LAPS}`;
+}
+function carTo(side, instant){
+  const g = $("gLeft").clientWidth - 10;
+  const max = track.clientWidth - car.clientWidth - g;
+  const x = side==="left" ? g : max;
+  car.classList.toggle("facing-left", side==="left");
+  if(instant){car.style.transition="none";car.style.transform=`translateX(${x}px)`;car.offsetHeight;car.style.transition="";return Promise.resolve()}
+  car.classList.add("moving");
+  car.style.transform=`translateX(${x}px)`;
+  return new Promise(r=>setTimeout(()=>{car.classList.remove("moving");r()},1350));
+}
+function setGarage(side){
+  $("gLeft").classList.toggle("active",side==="left");
+  $("gRight").classList.toggle("active",side==="right");
+}
+function render(){
+  const q = deck[lap % deck.length];
+  const who=$("who"), go=$("go"), qEl=$("q"), tip=$("tip"), ab=$("askback");
+  qEl.textContent=q; ab.classList.remove("show"); qEl.classList.remove("small");
+  if(step===0){
+    who.className="who coach"; who.textContent=`🎤 ${coach()} asks`;
+    tip.textContent="";
+    go.className="go to-player"; go.textContent=`Pass the mic to ${player()} ➜`;
+  } else if(step===1){
+    who.className="who player"; who.textContent=`🎤 ${player()}'s turn`;
+    qEl.classList.add("small");
+    tip.textContent=""; ab.classList.add("show");
+    go.className="go to-coach"; go.textContent="⬅ Pass the mic back";
+  } else {
+    who.className="who coach"; who.textContent=`🎤 ${coach()}'s turn`;
+    qEl.classList.add("small");
+    tip.textContent=`${coach()} answers the question too.`;
+    go.className="go next"; go.textContent= lap+1>=LAPS ? "Cross the finish line 🏁" : "Next lap 🏁";
+  }
+}
+async function advance(){
+  if(busy) return; busy=true; $("go").disabled=true;
+  if(step===0){ setGarage("right"); await carTo("right"); step=1; }
+  else if(step===1){ setGarage("left"); await carTo("left"); step=2; }
+  else {
+    lap++; step=0; lights();
+    if(lap>=LAPS){ finish(); busy=false; $("go").disabled=false; return; }
+  }
+  render(); busy=false; $("go").disabled=false;
+}
+function finish(){
+  $("play").style.display="none"; $("finish").classList.add("show");
+  $("finishText").textContent=`Great talking, ${player()}! You passed the mic all the way round.`;
+  
+  const go=$("go"); go.className="go next"; go.textContent="Race again 🔁";
+}
+function reset(){
+  lap=0; step=0; buildDeck(); lights();
+  $("play").style.display=""; $("finish").classList.remove("show");
+  setGarage("left"); carTo("left",true); render();
+}
+$("go").addEventListener("click",()=>{ if(lap>=LAPS) reset(); else advance(); });
+
+$("topics").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#topics button").forEach(x=>x.classList.toggle("on",x===b));
+  topic=b.dataset.t; reset();
+});
+["playerName"].forEach(id=>{
+  $(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
+  $(id).addEventListener("input",()=>{ if(lap<LAPS) render(); });
+  $(id).addEventListener("blur",e=>{ if(!e.target.textContent.trim()) e.target.textContent=""; });
+});
+document.addEventListener("keydown",e=>{
+  if(document.activeElement.isContentEditable) return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();$("go").click()}
+});
+window.addEventListener("resize",()=>carTo(step===1?"right":"left",true));
+reset();
+</script>
+</body>
+</html>
