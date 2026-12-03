@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacob's Chat: Music and Snacks</title>
+<style>
+:root{--bg:#1b1640;--card:#2a2360;--ink:#ffffff;--muted:#c9c3f0;--gold:#ffd166;--teal:#2ec4b6;--pink:#ff8fa8;--green:#7ee08a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;border:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px}
+.home{background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;font-size:18px;font-weight:800;visibility:hidden}
+.rally{background:var(--card);border-radius:999px;padding:8px 18px;font-size:22px;font-weight:900}
+main{max-width:900px;margin:0 auto;padding:0 20px 40px;text-align:center}
+.screen{display:none}.screen.show{display:block;animation:fi .35s}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+h1{font-size:42px;margin:20px 0 30px}
+.say{font-size:22px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+.bubble{display:inline-block;background:#fff;color:#1b1640;border-radius:28px;padding:20px 34px;font-size:36px;font-weight:900;margin:6px 0 26px;max-width:100%}
+.pics{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.pic{background:var(--card);color:var(--ink);border-radius:24px;padding:16px 14px;width:190px;font-size:22px;font-weight:900;border:5px solid transparent}
+.pic .e{font-size:84px;display:block;line-height:1.1}
+.pic.f{border-color:var(--gold)}.pic.j{border-color:var(--teal)}
+.big{background:var(--gold);color:#1b1640;border-radius:26px;padding:22px 40px;font-size:38px;font-weight:900;box-shadow:0 6px 0 #c99a2e}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c99a2e}
+.next{background:var(--teal);color:#07302c;border-radius:20px;padding:16px 34px;font-size:28px;font-weight:900;margin-top:24px}
+.yes{background:var(--green);color:#10331a;border-radius:22px;padding:18px 32px;font-size:30px;font-weight:900;margin:8px}
+.no{background:var(--pink);color:#3a0716;border-radius:22px;padding:18px 32px;font-size:30px;font-weight:900;margin:8px}
+.menu{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.menu button{background:var(--card);color:var(--ink);border-radius:28px;padding:26px 20px;width:250px;font-size:30px;font-weight:900}
+.menu .e{font-size:90px;display:block}
+.prompt{font-size:20px;color:var(--muted);margin-top:16px;font-weight:700}
+.small{background:transparent;color:var(--muted);font-size:16px;font-weight:700;text-decoration:underline;margin-top:14px}
+.result{font-size:34px;font-weight:900;margin:10px 0}
+.who2{display:flex;gap:24px;justify-content:center}
+.who2 button{background:var(--card);color:var(--ink);border-radius:999px;padding:24px 44px;font-size:34px;font-weight:900;border:5px solid transparent}
+/* shapes */
+.strip{display:flex;gap:12px;align-items:center;justify-content:center;margin:26px 0 10px;flex-wrap:wrap}
+.d{width:92px;height:92px;background:#fff;color:#1b1640;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;margin:0 10px}
+.d span{transform:rotate(-45deg);font-size:28px;font-weight:900}
+.o{min-width:200px;height:90px;border-radius:50%;background:#fff;color:#1b1640;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;padding:0 22px}
+.h{min-width:260px;height:90px;background:#fff;color:#1b1640;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;padding:0 40px;clip-path:polygon(13% 0,87% 0,100% 50%,87% 100%,13% 100%,0 50%)}
+.empty{background:transparent!important;color:var(--muted)!important;outline:4px dashed var(--muted);outline-offset:-4px}
+.h.empty{background:#3a3280!important;outline:none}
+.q{font-size:54px;font-weight:900;color:var(--gold)}
+#notes{position:fixed;right:14px;bottom:14px;background:#fff;color:#1b1640;border-radius:16px;padding:12px 16px;font-size:15px;display:none;text-align:left;min-width:280px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#notes.show{display:block}
+#notes div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+#confetti{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="home" id="home" onclick="show('menu')">🏠 Back</button>
+  <div class="rally">🏓 <span id="rally">0</span></div>
+</div>
+
+<main>
+<!-- MENU -->
+<section class="screen show" id="menu">
+  <h1>Jacob's Chat</h1>
+  <div class="menu">
+    <button onclick="startChat('music')"><span class="e">🎵</span>What about you?</button>
+    <button onclick="startChat('snack')"><span class="e">🍎</span>Snack Chat</button>
+    <button onclick="startWatch()"><span class="e">👀</span>Watch Me!</button>
+  </div>
+  <div style="margin-top:30px"><button class="next" onclick="song()">🎶 Song time</button></div>
+</section>
+
+<!-- WHAT ABOUT YOU -->
+<section class="screen" id="chat">
+  <div id="chatBox"></div>
+</section>
+
+<!-- WATCH ME -->
+<section class="screen" id="watch">
+  <div id="watchBox"></div>
+</section>
+</main>
+
+<div id="notes"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const F="Marguerite";   /* change the partner's name here */
+const $=id=>document.getElementById(id);
+
+/* ---------- sound, confetti, rally ---------- */
+let AC;function beep(f=660,d=.1,t='triangle',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02);}catch(e){}}
+function tada(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*90));confetti();}
+function confetti(){const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const P=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*200,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,s:6+Math.random()*7,c:['#ffd166','#2ec4b6','#ff8fa8','#b18cff'][Math.floor(Math.random()*4)]}));
+ let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)});if(++n<100)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();}
+let rally=0;function hit(){rally++;$('rally').textContent=rally;beep(rally%2?700:520,.07,'square',.07);}
+
+/* ---------- notes (press N, for Marguerite) ---------- */
+const N={wayOwn:0,wayHelp:0,wmWho:0,wmQ:0,wmAns:0};
+const NL={wayOwn:'"What about you?" on his own',wayHelp:'"What about you?" with help',wmWho:'Watch Me: picked the right person',wmQ:'Watch Me: shape questions asked',wmAns:'Watch Me: answered "Yes, I am / No, I\'m not"'};
+function nAdd(k){N[k]++;nShow();}
+function nShow(){$('notes').innerHTML='<b>Notes</b>'+Object.keys(N).map(k=>`<div><span>${NL[k]}</span><b>${N[k]}</b></div>`).join('')+`<div><span>Rally</span><b>${rally}</b></div>`;}
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){nShow();$('notes').classList.toggle('show');}});
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show');$('home').style.visibility=id==='menu'?'hidden':'visible';}
+function song(){window.open('https://www.youtube.com/results?search_query=Pharrell+Williams+Happy+official+video','_blank');}
+
+/* =========== WHAT ABOUT YOU? =========== */
+const MUSIC=[
+ ["What's your favourite song?",[["Happy","😄"],["Can't Stop the Feeling","🕺"],["Hair Up","💇"]]],
+ ["Who is your favourite singer?",[["Pharrell","🎩"],["Justin Timberlake","⭐"],["Someone else","🎤"]]],
+ ["Do you like singing or dancing?",[["Singing","🎤"],["Dancing","💃"],["Both","🎶"]]],
+ ["Where do you listen to music?",[["In the car","🚗"],["In my room","🛏️"],["With headphones","🎧"]]],
+ ["Do you like Trolls or Despicable Me?",[["Trolls","🌈"],["Despicable Me","🍌"]]],
+ ["Do you like fast songs or slow songs?",[["Fast","🏃"],["Slow","🐢"]]],
+ ["Do you like loud music or quiet music?",[["Loud","🔊"],["Quiet","🔈"]]],
+ ["What song makes you happy?",[["Happy","😄"],["Yellow Light","🌞"],["True Colors","🌈"]]]
+];
+const SNACK=[
+ ["What's your favourite snack?",[["Popcorn","🍿"],["Biscuits","🍪"],["Fruit","🍎"]]],
+ ["Do you like crunchy snacks or soft snacks?",[["Crunchy","🥨"],["Soft","🍌"]]],
+ ["Do you like sweet snacks or salty snacks?",[["Sweet","🍫"],["Salty","🧂"]]],
+ ["What do you like to drink?",[["Juice","🧃"],["Water","💧"],["Milk","🥛"]]],
+ ["Do you like cold snacks or warm snacks?",[["Cold","🍦"],["Warm","🍕"]]],
+ ["What snack would you take to a party?",[["Pizza","🍕"],["Cupcakes","🧁"],["Popcorn","🍿"]]]
+];
+let QS=MUSIC,c={i:0,j:null,set:'music',log:[]};
+function startChat(set){QS=set==='snack'?SNACK:MUSIC;c={i:0,j:null,set,log:[]};show('chat');chat1();}
+function pics(opts,fn,mark){return `<div class="pics">${opts.map(([w,e],k)=>`<button class="pic ${mark&&mark.j===k?'j':''} ${mark&&mark.f===k?'f':''}" onclick="${fn}(${k})"><span class="e">${e}</span>${w}</button>`).join('')}</div>`;}
+/* step 1: Marguerite asks, Jacob answers */
+function chat1(){const [q,o]=QS[c.i];
+ $('chatBox').innerHTML=`<div class="say">${F} asks Jacob:</div><div class="bubble">${q}</div>${pics(o,'chatJ')}<div class="prompt">Jacob, say your answer.</div>`;}
+function chatJ(k){c.j=k;hit();chat2();}
+/* step 2: Jacob asks back */
+function chat2(){const [q,o]=QS[c.i];
+ $('chatBox').innerHTML=`<div class="result">Jacob: ${o[c.j][1]} ${o[c.j][0]}</div>
+ <div class="say" style="margin-top:30px">Now ask ${F}:</div>
+ <button class="big" onclick="chatBack(true)">❓ What about you?</button>
+ <div><button class="small" onclick="chatBack(false)">He said it with help</button></div>`;}
+function chatBack(own){nAdd(own?'wayOwn':'wayHelp');hit();tada();chat3();}
+/* step 3: listen to Marguerite */
+function chat3(){const [q,o]=QS[c.i];
+ $('chatBox').innerHTML=`<div class="say">👂 Listen to ${F}.</div>${pics(o,'chatF')}<div class="prompt">${F} clicks her answer.</div>`;}
+function chatF(k){const [q,o]=QS[c.i];hit();const same=k===c.j;c.log.push([o[c.j],o[k]]);
+ $('chatBox').innerHTML=`<div class="result">${F}: ${o[k][1]} ${o[k][0]}</div>
+ <div class="result" style="color:var(--gold)">${same?'⭐ Same!':''}</div>
+ <button class="next" onclick="chatNext()">Next ▶</button>`;if(same)beep(880,.2);}
+function chatNext(){
+ if(c.set==='snack'&&c.i===QS.length-1){snackPlate();return;}
+ c.i=(c.i+1)%QS.length;chat1();}
+function snackPlate(){const n=c.log.filter(([a,b])=>a[0]===b[0]).length;tada();
+ $('chatBox').innerHTML=`<div class="bubble">Our snack chat</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto">
+  <div class="result" style="color:var(--teal)">Jacob</div><div class="result" style="color:var(--gold)">${F}</div>
+  ${c.log.map(([a,b])=>`<div class="pic j" style="width:auto;padding:8px"><span class="e" style="font-size:46px">${a[1]}</span>${a[0]}</div><div class="pic f" style="width:auto;padding:8px;${a[0]===b[0]?'outline:4px solid #ffd166':''}"><span class="e" style="font-size:46px">${b[1]}</span>${b[0]}${a[0]===b[0]?' ⭐':''}</div>`).join('')}
+ </div>
+ <div class="result" style="margin-top:18px">⭐ ${n} the same!</div>
+ <button class="next" onclick="show('menu')">Finish</button>`;}
+
+/* =========== WATCH ME =========== */
+const ACTS=[["playing the drums","🥁"],["playing the guitar","🎸"],["singing","🎤"],["dancing","💃"]];
+let w={turn:'f',who:null,doing:null};
+function startWatch(){w={turn:'f',who:null,doing:null};show('watch');watch1();}
+function strip(){return `<div class="strip"><div class="d"><span>Is</span></div>
+ <div class="o ${w.who?'':'empty'}">${w.who||'Who?'}</div>
+ <div class="h ${w.doing?'':'empty'}">${w.doing||'What doing?'}</div><div class="q">?</div></div>`;}
+function watch1(){w.who=null;w.doing=null;
+ if(w.turn==='f'){
+  $('watchBox').innerHTML=`<div class="say">👀 Look at ${F}!</div><div class="bubble">Who is doing it?</div>
+  <div class="who2"><button onclick="wWho('${F}')">${F}</button><button onclick="wWho('Jacob')">Jacob</button></div>${strip()}`;}
+ else{
+  $('watchBox').innerHTML=`<div class="bubble">Jacob's turn! Do one of these.</div>${pics(ACTS,'noop')}
+  <div class="prompt">${F} watches and asks: "Is Jacob ...?"</div>
+  <div style="margin-top:18px"><button class="yes" onclick="wJ()">✅ Yes, I am!</button><button class="no" onclick="nAdd('wmAns')">❌ No, I'm not.</button></div>`;}
+}
+function noop(){}
+function wWho(n){if(n!==F){beep(220,.2,'sawtooth',.05);$('watchBox').querySelector('.bubble').textContent=`Look again! Who is doing it?`;return;}
+ nAdd('wmWho');w.who=n;beep(620);watch2();}
+function watch2(){$('watchBox').innerHTML=`<div class="bubble">What is ${F} doing?</div>${pics(ACTS,'wDo')}${strip()}`;}
+function wDo(k){w.doing=ACTS[k][0];beep(620);
+ $('watchBox').innerHTML=`<div class="say">Ask ${F}:</div>${strip()}<button class="big" onclick="wAsk()">🏓 Ask it!</button>`;}
+function wAsk(){nAdd('wmQ');hit();
+ $('watchBox').innerHTML=`${strip()}<div class="say">${F} answers:</div><button class="yes" onclick="wYes()">✅ Yes, I am!</button><button class="no" onclick="wNo()">❌ No, I'm not.</button>`;}
+function wYes(){hit();tada();$('watchBox').innerHTML=`<div class="result">⭐ Yes! You got it!</div>${strip()}<button class="next" onclick="w.turn='j';watch1()">Swap! Jacob's turn ▶</button>`;}
+function wNo(){hit();w.doing=null;$('watchBox').innerHTML=`<div class="result">Not that one. Look again!</div>${pics(ACTS,'wDo')}${strip()}`;}
+function wJ(){nAdd('wmAns');hit();tada();$('watchBox').innerHTML=`<div class="result">⭐ ${F} got it!</div><button class="next" onclick="w.turn='f';watch1()">Swap! ${F}'s turn ▶</button>`;}
+</script>
+</body>
+</html>
