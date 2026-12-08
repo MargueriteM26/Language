@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design a Race Car</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14171c;--panel:#22262d;--yellow:#ffc93c;--text:#1d2128;--muted:#9aa1ab}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;padding:18px 14px 30px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:1080px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  h1{font-family:'Russo One',sans-serif;font-size:clamp(1.5rem,3.6vw,2.3rem);display:flex;align-items:center;gap:10px}
+  h1 .flag{width:42px;height:30px;border-radius:4px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/14px 14px;box-shadow:0 0 0 2px #fff}
+  .top-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{font-family:'Russo One',sans-serif;font-size:1rem;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;color:#1d2128;background:var(--yellow);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .btn.grey{background:#3a3f47;color:#fff}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .note{background:var(--panel);border-left:5px solid var(--yellow);border-radius:10px;padding:11px 16px;font-weight:800;line-height:1.45;margin-bottom:14px}
+
+  .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}}
+
+  .stage{position:relative;background:#2b2f36;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #0b0d10;min-height:320px;display:flex;align-items:center;justify-content:center}
+  .stage::before,.stage::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#e63946 0 34px,#fff 34px 68px)}
+  .stage::before{top:0}.stage::after{bottom:0}
+  .stage svg{width:94%;height:auto;position:relative;z-index:1}
+  .garage{position:absolute;inset:14px 0;z-index:3;background:repeating-linear-gradient(180deg,#5b616b 0 26px,#4a4f58 26px 30px);display:flex;align-items:center;justify-content:center;transform:translateY(-102%);transition:transform .7s cubic-bezier(.6,.05,.3,1)}
+  .garage.down{transform:translateY(0)}
+  .garage span{font-family:'Russo One',sans-serif;font-size:clamp(1.4rem,4vw,2.4rem);background:#1d2128;padding:10px 22px;border-radius:12px;border:3px solid var(--yellow)}
+
+  .panel{background:#fff;color:var(--text);border-radius:18px;padding:16px 18px;box-shadow:0 8px 0 #0b0d10;display:flex;flex-direction:column;gap:12px}
+  .group h3{font-family:'Russo One',sans-serif;font-size:1rem;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:7px}
+  .sw{width:40px;height:40px;border-radius:50%;border:3px solid #d5d9df;cursor:pointer;position:relative}
+  .sw.on{border-color:#1d2128;box-shadow:0 0 0 3px var(--yellow)}
+  .sw .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.7rem;font-weight:900;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .opts.colours{row-gap:22px}
+  .chip{font-family:inherit;font-weight:900;font-size:.95rem;border:3px solid #d5d9df;background:#f4f5f7;color:var(--text);border-radius:10px;padding:7px 12px;cursor:pointer}
+  .chip.on{border-color:#1d2128;background:var(--yellow)}
+
+  .badge{position:absolute;top:24px;left:16px;z-index:2;font-family:'Russo One',sans-serif;background:#1d2128;border:3px solid var(--yellow);border-radius:10px;padding:6px 12px;font-size:1rem}
+  .compare{position:fixed;inset:0;background:rgba(10,12,15,.88);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+  .compare.show{display:flex}
+  .cbox{background:#fff;color:var(--text);border-radius:20px;padding:20px;max-width:1000px;width:100%;text-align:center}
+  .cbox h2{font-family:'Russo One',sans-serif;font-size:clamp(1.4rem,3.5vw,2.1rem);margin-bottom:10px}
+  .cars{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.cars{grid-template-columns:1fr}}
+  .cars figure{background:#2b2f36;border-radius:14px;padding:10px 10px 6px}
+  .cars figcaption{color:#fff;font-family:'Russo One',sans-serif;margin-top:4px}
+  .cars svg{width:100%;height:auto}
+  .score{font-weight:900;font-size:1.2rem;margin:14px 0}
+  .score .miss{color:#e63946}
+  footer{margin-top:22px;text-align:center;color:#7d8590;font-weight:700;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="flag"></span>Design a Race Car</h1>
+    <div class="top-btns">
+      <button class="btn grey" id="door">Lock in garage</button>
+      <button class="btn grey" id="reset">Start again</button>
+      <button class="btn" id="random">Surprise car</button>
+    </div>
+  </header>
+
+  <div class="note">🏁 One person makes a secret car and locks it in the garage. They describe it, and the other person builds it. Then open the garage and compare. Did they match?</div>
+
+  <div class="layout">
+    <div class="stage" id="stage"></div>
+
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <div class="compare" id="compare"><div class="cbox">
+    <h2 id="ctitle">Open the garage!</h2>
+    <div class="cars"><figure><div id="cSecret"></div><figcaption>Secret car</figcaption></figure><figure><div id="cBuilt"></div><figcaption>Built car</figcaption></figure></div>
+    <div class="score" id="score"></div>
+    <button class="btn" id="cclose">Play again</button>
+  </div></div>
+
+  <footer>Two Can Talk · info@tctspeechtherapy.co.uk</footer>
+</div>
+
+<script>
+const COLOURS = [
+  ["red","#e63946"],["gold","#e8b923"],["blue","#1d7bd8"],["green","#2bb673"],
+  ["orange","#f28c28"],["purple","#8e44ad"],["pink","#ff6fb5"],["black","#22252b"],["white","#f5f5f5"]
+];
+const STICKERS = ["none","star","flame","lightning","spots"];
+const GROUPS = [
+  {key:"body",   title:"🚗 Car colour", label:"car colour", type:"colour"},
+  {key:"stripe", title:"➖ Stripe",     label:"stripe",     type:"colour", none:true},
+  {key:"rims",   title:"⚙️ Wheels",     label:"wheels",     type:"colour"},
+  {key:"helmet", title:"⛑️ Helmet",     label:"helmet",     type:"colour"},
+  {key:"num",    title:"🔢 Number",     label:"number",     type:"chips", values:["1","2","3","4","5","6","7","8","9"]},
+  {key:"spoiler",title:"🪽 Spoiler",    label:"spoiler",    type:"chips", values:["yes","no"]},
+  {key:"sticker",title:"✨ Sticker",    label:"sticker",    type:"chips", values:STICKERS}
+];
+const PLAIN = {body:"white",stripe:"none",rims:"black",helmet:"white",num:"1",spoiler:"no",sticker:"none"};
+let car = {...PLAIN}, secret = null;
+const hex = n => (COLOURS.find(c=>c[0]===n)||[0,"#ccc"])[1];
+const $ = id => document.getElementById(id);
+
+function stickerSVG(t, c){
+  switch(t){
+    case "star": return `<polygon points="0,-24 7,-8 24,-7 11,4 15,21 0,12 -15,21 -11,4 -24,-7 -7,-8" fill="${c}" stroke="#1d2128" stroke-width="3"/>`;
+    case "flame": return `<path d="M-30 14 C-20 -2 -6 -18 6 -22 C2 -10 12 -6 18 -16 C26 -2 34 8 30 14 Z" fill="#f28c28" stroke="#1d2128" stroke-width="3"/><path d="M-12 14 C-6 4 2 -4 8 -6 C8 2 14 4 18 0 C22 8 22 12 20 14 Z" fill="#ffc93c"/>`;
+    case "lightning": return `<polygon points="6,-26 -14,4 0,4 -8,26 16,-6 2,-6 12,-26" fill="#ffc93c" stroke="#1d2128" stroke-width="3"/>`;
+    case "spots": return `<circle cx="-18" cy="-6" r="9" fill="${c}" stroke="#1d2128" stroke-width="2.5"/><circle cx="8" cy="-12" r="7" fill="${c}" stroke="#1d2128" stroke-width="2.5"/><circle cx="2" cy="12" r="10" fill="${c}" stroke="#1d2128" stroke-width="2.5"/><circle cx="26" cy="6" r="6" fill="${c}" stroke="#1d2128" stroke-width="2.5"/>`;
+    default: return "";
+  }
+}
+function carSVG(c){
+  const light = ["white","gold","pink","orange"].includes(c.body);
+  const stickerCol = c.body==="white" ? "#1d7bd8" : light ? "#1d2128" : "#ffffff";
+  const wing = hex(c.stripe==="none" ? c.body : c.stripe);
+  return `<svg viewBox="0 0 520 260">
+    ${c.spoiler==="yes" ? `<rect x="22" y="70" width="70" height="14" rx="4" fill="${wing}" stroke="#1d2128" stroke-width="2"/><rect x="44" y="84" width="10" height="40" fill="#1d2128"/>` : ""}
+    <path d="M30 170 L60 128 L150 118 L190 86 L292 84 L330 118 L440 126 L492 160 L496 190 L30 190 Z" fill="${hex(c.body)}" stroke="#1d2128" stroke-width="4" stroke-linejoin="round"/>
+    ${c.stripe==="none" ? "" : `<path d="M58 150 L488 150 L492 166 L42 166 Z" fill="${hex(c.stripe)}"/>`}
+    <path d="M196 92 L288 92 L316 120 L176 120 Z" fill="#1d2128"/>
+    <path d="M222 118 a26 26 0 0 1 52 -6 v8 z" fill="${hex(c.helmet)}" stroke="#1d2128" stroke-width="3"/>
+    <rect x="246" y="98" width="26" height="10" rx="3" fill="#0e1520"/>
+    <g transform="translate(372 136)">${stickerSVG(c.sticker, stickerCol)}</g>
+    <circle cx="126" cy="150" r="22" fill="#fff" stroke="#1d2128" stroke-width="3"/>
+    <text x="126" y="159" text-anchor="middle" font-family="Russo One,sans-serif" font-size="26" fill="#1d2128">${c.num}</text>
+    ${[110,410].map(x=>`<circle cx="${x}" cy="196" r="38" fill="#111"/><circle cx="${x}" cy="196" r="17" fill="${hex(c.rims)}"/><circle cx="${x}" cy="196" r="5" fill="#111"/>`).join("")}
+  </svg>`;
+}
+function draw(){
+  $("stage").innerHTML = carSVG(car) + (secret ? `<div class="badge">🔒 Secret car in the garage</div>` : "");
+}
+function buildPanel(){
+  const panel = $("panel"); panel.innerHTML="";
+  GROUPS.forEach(g=>{
+    const wrap=document.createElement("div"); wrap.className="group";
+    wrap.innerHTML=`<h3>${g.title}</h3>`;
+    const opts=document.createElement("div"); opts.className="opts"+(g.type==="colour"?" colours":"");
+    const list = g.type==="colour" ? (g.none ? [["none",null],...COLOURS] : COLOURS) : g.values.map(v=>[v]);
+    list.forEach(([name,h])=>{
+      const b=document.createElement("button");
+      if(g.type==="colour"){
+        b.className="sw"+(car[g.key]===name?" on":"");
+        b.style.background = h || "repeating-linear-gradient(45deg,#fff 0 6px,#e5e7eb 6px 12px)";
+        b.innerHTML=`<span class="lbl">${name}</span>`; b.setAttribute("aria-label",name);
+      } else { b.className="chip"+(car[g.key]===name?" on":""); b.textContent=name; }
+      b.onclick=()=>{car[g.key]=name;buildPanel();draw();};
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts); panel.appendChild(wrap);
+  });
+}
+function refresh(){ buildPanel(); draw();
+  $("door").textContent = secret ? "Open garage" : "Lock in garage"; }
+const pick = a => a[Math.floor(Math.random()*a.length)];
+$("random").onclick=()=>{
+  const names=COLOURS.map(c=>c[0]); const body=pick(names);
+  car={body, stripe:pick(["none",...names.filter(n=>n!==body)]), rims:pick(names), helmet:pick(names),
+       num:pick(GROUPS[4].values), spoiler:pick(["yes","no"]), sticker:pick(STICKERS)};
+  refresh();
+};
+$("reset").onclick=()=>{ car={...PLAIN}; secret=null; refresh(); };
+$("door").onclick=()=>{
+  if(!secret){ secret={...car}; car={...PLAIN}; refresh(); return; }
+  const misses = GROUPS.filter(g=>secret[g.key]!==car[g.key]);
+  $("cSecret").innerHTML=carSVG(secret); $("cBuilt").innerHTML=carSVG(car);
+  const n = GROUPS.length - misses.length;
+  $("ctitle").textContent = misses.length ? "Open the garage!" : "Perfect match! 🏆";
+  $("score").innerHTML = `Matched ${n} out of ${GROUPS.length}` + (misses.length ? `<br><span class="miss">Check the ${misses.map(g=>g.label).join(", ")}</span>` : "");
+  $("compare").classList.add("show");
+};
+$("cclose").onclick=()=>{ $("compare").classList.remove("show"); secret=null; car={...PLAIN}; refresh(); };
+refresh();
+</script>
+</body>
+</html>
