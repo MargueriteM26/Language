@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kung Fu Kick It Back</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1b1410;--wood:#b9824a;--wood2:#a5713d;--red:#d62828;--red-dark:#9d1c1c;--blue:#1d7bd8;--gold:#f4b400;--text:#1d2128;--muted:#6b7280}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:18px 14px 30px}
+  .wrap{width:100%;max-width:980px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  h1{font-family:'Bangers',cursive;font-size:clamp(2rem,5vw,3rem);letter-spacing:.04em;color:var(--gold);text-shadow:3px 3px 0 var(--red-dark)}
+  .topics{display:flex;gap:6px;background:#2c221b;padding:5px;border-radius:999px}
+  .topics button{font-family:inherit;font-weight:900;font-size:.95rem;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:transparent;color:#e6d9cc}
+  .topics button.on{background:var(--gold);color:#1d2128}
+
+  .belts{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .belts .label{font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:.04em;min-width:130px}
+  .beltrow{display:flex;gap:6px;flex-wrap:wrap}
+  .belt{width:46px;height:16px;border-radius:4px;opacity:.22;position:relative;border:2px solid rgba(255,255,255,.25);transition:opacity .4s,transform .4s}
+  .belt::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:20px;margin-left:-4px;background:inherit;border-radius:2px;filter:brightness(.85)}
+  .belt.got{opacity:1;transform:scale(1.08);border-color:rgba(0,0,0,.35)}
+  .belt.now{opacity:.6}
+
+  .dojo{position:relative;height:300px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(#f3e3c3 0 58%, var(--wood) 58%);box-shadow:0 8px 0 #0b0806}
+  .dojo .boards{position:absolute;left:0;right:0;top:58%;bottom:0;background:repeating-linear-gradient(90deg,var(--wood) 0 90px,var(--wood2) 90px 93px)}
+  .dojo .wall{position:absolute;left:0;right:0;top:0;height:58%;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(120,70,30,.25) 120px 126px)}
+  .dojo .lantern{position:absolute;top:10px;width:34px;height:46px;border-radius:14px;background:var(--red);box-shadow:inset 0 0 0 4px var(--red-dark)}
+  .lantern.l1{left:30%}.lantern.l2{right:30%}
+  .mat{position:absolute;left:12%;right:12%;bottom:14px;height:34px;background:var(--red);border-radius:6px;box-shadow:inset 0 0 0 4px var(--red-dark)}
+
+  .fighter{position:absolute;bottom:26px;width:150px;height:210px;z-index:2}
+  .fighter.left{left:4%}
+  .fighter.right{right:4%}
+  .fighter.right svg{transform:scaleX(-1)}
+  .fighter svg{width:100%;height:100%;overflow:visible}
+  .kickleg{transform-origin:72px 128px;transition:transform .18s ease-out}
+  .fighter.kick .kickleg{transform:rotate(-78deg)}
+  .fighter.active .glow{opacity:1}
+  .glow{opacity:0;transition:opacity .3s}
+  .tag{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:.04em;color:#1d2128;white-space:nowrap;outline:none;border-radius:6px;padding:0 6px}
+  .tag:focus{background:rgba(0,0,0,.08)}
+  .tag:empty:before{content:attr(data-ph);opacity:.5;font-size:1.05rem}
+  .tag:empty{min-width:90px;border:2px dashed rgba(0,0,0,.35)}
+
+  .ball{position:absolute;width:64px;height:64px;z-index:3;left:0;top:0;pointer-events:none}
+  .ball svg{width:100%;height:100%}
+  .pow{position:absolute;font-family:'Bangers',cursive;font-size:2.2rem;color:var(--gold);text-shadow:2px 2px 0 var(--red-dark);z-index:4;pointer-events:none;opacity:0}
+  .pow.show{animation:pow .6s ease-out}
+  @keyframes pow{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1)}}
+
+  .card{margin-top:22px;background:#fffaf0;color:var(--text);border-radius:20px;padding:24px 26px 26px;box-shadow:0 8px 0 #0b0806;min-height:250px;display:flex;flex-direction:column}
+  .who{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-weight:900;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:6px 14px;border-radius:999px}
+  .who.left{background:var(--blue)}
+  .who.right{background:var(--red)}
+  .question{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(1.7rem,4.4vw,2.7rem);line-height:1.2;margin:16px 0 8px}
+  .question.small{font-size:clamp(1.15rem,2.6vw,1.5rem);color:var(--muted)}
+  .askback{display:none;margin-top:10px;align-self:flex-start;background:#fff1cc;border:3px dashed var(--gold);border-radius:14px;padding:12px 18px;font-weight:900;font-size:clamp(1.2rem,3vw,1.7rem)}
+  .askback.show{display:block}
+  .askback small{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#a77b00;margin-bottom:2px}
+  .tip{color:var(--muted);font-weight:800;font-size:1rem;margin-top:6px}
+  .actions{margin-top:auto;padding-top:18px;display:flex;justify-content:flex-end}
+  .go{font-family:'Bangers',cursive;letter-spacing:.05em;font-size:1.6rem;border:0;border-radius:14px;padding:12px 26px;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+  .go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .go.to-right{background:var(--red)}
+  .go.to-left{background:var(--blue)}
+  .go.next{background:#2b9348}
+  .go:disabled{opacity:.5;cursor:default}
+
+  .finish{display:none;text-align:center;padding:10px}
+  .finish.show{display:block}
+  .finish .big{font-family:'Bangers',cursive;letter-spacing:.04em;font-size:clamp(2.4rem,7vw,4rem);color:var(--red);margin:6px 0}
+  .finish .bigbelt{width:220px;height:34px;margin:10px auto 4px;background:#111;border-radius:6px;position:relative;animation:shine 1.2s infinite alternate}
+  .finish .bigbelt::after{content:"";position:absolute;left:50%;top:-10px;width:22px;height:54px;margin-left:-11px;background:#111;border-radius:4px;box-shadow:0 0 0 3px var(--gold)}
+  @keyframes shine{from{box-shadow:0 0 0 3px var(--gold)}to{box-shadow:0 0 18px 6px var(--gold)}}
+  .finish p{color:var(--muted);font-weight:800;font-size:1.15rem}
+
+  footer{margin-top:22px;text-align:center;color:#8c7f73;font-weight:700;font-size:.85rem}
+  @media (max-width:640px){.fighter{width:100px;height:150px}.dojo{height:240px}.ball{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🥋 Kung Fu Kick It Back!</h1>
+    <div class="topics" id="topics">
+      <button data-t="fav" class="on">Favourites</button>
+      <button data-t="day">My day</button>
+      <button data-t="mix">Mix</button>
+    </div>
+  </header>
+
+  <div class="belts">
+    <div class="label" id="beltLabel">Round 1 / 8</div>
+    <div class="beltrow" id="belts"></div>
+  </div>
+
+  <div class="dojo" id="dojo">
+    <div class="wall"></div><div class="boards"></div>
+    <div class="lantern l1"></div><div class="lantern l2"></div>
+    <div class="mat"></div>
+
+    <div class="fighter left active" id="fLeft">
+      <div class="tag" id="leftName" contenteditable="true" spellcheck="false">Me</div>
+    </div>
+    <div class="fighter right" id="fRight">
+      <div class="tag" id="rightName" contenteditable="true" spellcheck="false" data-ph="Your name"></div>
+    </div>
+
+    <div class="ball" id="ball">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="29" fill="#f4b400" stroke="#1d2128" stroke-width="4"/>
+        <path d="M17 22h30a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H30l-9 7 2-7h-6a5 5 0 0 1-5-5V27a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2128" stroke-width="3"/>
+        <circle cx="24" cy="32" r="2.6" fill="#1d2128"/><circle cx="32" cy="32" r="2.6" fill="#1d2128"/><circle cx="40" cy="32" r="2.6" fill="#1d2128"/>
+      </svg>
+    </div>
+    <div class="pow" id="pow">HI-YAH!</div>
+  </div>
+
+  <div class="card">
+    <div id="play">
+      <span class="who left" id="who"></span>
+      <div class="question" id="q"></div>
+      <div class="askback" id="askback"><small>Now kick it back</small>"What about you?"</div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="finish" id="finish">
+      <div class="bigbelt"></div>
+      <div class="big">Black belt in talking!</div>
+      <p id="finishText"></p>
+    </div>
+    <div class="actions"><button class="go to-right" id="go"></button></div>
+  </div>
+
+  <footer>Two Can Talk · info@tctspeechtherapy.co.uk</footer>
+</div>
+
+<script>
+const BANK = {
+  fav: [
+    "What is your favourite food?",
+    "What is your favourite game?",
+    "What is your favourite TV show?",
+    "What is your favourite drink?",
+    "What is your favourite colour?",
+    "What is your favourite animal?",
+    "What is your favourite sport?",
+    "What is your favourite lesson?"
+  ],
+  day: [
+    "What do you do at the weekend?",
+    "What did you eat for lunch?",
+    "What will you do after speech and language?",
+    "What did you have for breakfast?",
+    "What will you have for dinner?",
+    "What do you do after school?",
+    "What do you do at break time?",
+    "What do you like to do at home?"
+  ]
+};
+const BELTS = [["white","#f5f5f5"],["yellow","#f4d03f"],["orange","#f28c28"],["green","#2bb673"],["blue","#1d7bd8"],["purple","#8e44ad"],["brown","#7b4a24"],["black","#111111"]];
+const ROUNDS = BELTS.length;
+
+/* fighter drawing (faces right; right fighter is mirrored) */
+function fighterSVG(gi, band){
+  return `<svg viewBox="0 0 150 210">
+    <ellipse class="glow" cx="75" cy="200" rx="60" ry="9" fill="rgba(244,180,0,.6)"/>
+    <ellipse cx="75" cy="200" rx="46" ry="6" fill="rgba(0,0,0,.18)"/>
+    <!-- back leg -->
+    <path d="M70 128 L52 196" stroke="${gi}" stroke-width="18" stroke-linecap="round"/>
+    <path d="M52 196 l-12 2" stroke="#e0b088" stroke-width="9" stroke-linecap="round"/>
+    <!-- kicking leg -->
+    <g class="kickleg"><path d="M74 128 L92 196" stroke="${gi}" stroke-width="18" stroke-linecap="round"/><path d="M92 196 l14 1" stroke="#e0b088" stroke-width="9" stroke-linecap="round"/></g>
+    <!-- body -->
+    <path d="M54 66 Q75 58 96 66 L92 132 L58 132 Z" fill="${gi}" stroke="#1d2128" stroke-width="3"/>
+    <path d="M66 64 L75 92 L84 64" fill="none" stroke="#1d2128" stroke-width="3"/>
+    <rect x="56" y="104" width="38" height="9" fill="#1d2128"/>
+    <path d="M86 112 l8 16 M88 112 l-2 18" stroke="#1d2128" stroke-width="5" stroke-linecap="round"/>
+    <!-- arms: guard -->
+    <path d="M90 72 L112 90 L118 70" fill="none" stroke="${gi}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="119" cy="66" r="8" fill="#e0b088" stroke="#1d2128" stroke-width="2"/>
+    <path d="M60 72 L44 96 L60 104" fill="none" stroke="${gi}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="63" cy="105" r="7" fill="#e0b088" stroke="#1d2128" stroke-width="2"/>
+    <!-- head -->
+    <circle cx="76" cy="38" r="22" fill="#e0b088" stroke="#1d2128" stroke-width="3"/>
+    <path d="M54 32 Q76 14 98 32" fill="#3a2a1e"/>
+    <rect x="54" y="30" width="44" height="8" fill="${band}" stroke="#1d2128" stroke-width="2"/>
+    <path d="M56 34 l-16 -4 M56 34 l-14 8" stroke="${band}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="86" cy="42" r="3" fill="#1d2128"/>
+    <path d="M80 52 q6 4 12 0" fill="none" stroke="#1d2128" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+}
+document.getElementById("fLeft").insertAdjacentHTML("beforeend", fighterSVG("#ffffff","#1d7bd8"));
+document.getElementById("fRight").insertAdjacentHTML("beforeend", fighterSVG("#ffffff","#d62828"));
+
+let topic="fav", deck=[], round=0, step=0, busy=false, ballSide="left";
+const $ = id => document.getElementById(id);
+const leftN  = () => $("leftName").textContent.trim()  || "Me";
+const rightN = () => $("rightName").textContent.trim() || "Fighter";
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){ deck = topic==="mix" ? shuffle([...BANK.fav,...BANK.day]) : shuffle(BANK[topic]); }
+
+function belts(){
+  const r=$("belts"); r.innerHTML="";
+  BELTS.forEach(([n,c],i)=>{const d=document.createElement("div");d.className="belt"+(i<round?" got":i===round?" now":"");d.style.background=c;d.title=n+" belt";r.appendChild(d)});
+  $("beltLabel").textContent = round>=ROUNDS ? "Black belt!" : `Round ${round+1} / ${ROUNDS}`;
+}
+function ballPos(side){
+  const dojo=$("dojo"), f=$(side==="left"?"fLeft":"fRight"), b=$("ball");
+  const dr=dojo.getBoundingClientRect(), fr=f.getBoundingClientRect();
+  const x = side==="left" ? fr.right-dr.left-6 : fr.left-dr.left-b.offsetWidth+6;
+  const y = fr.bottom-dr.top-b.offsetHeight-8;
+  return {x,y};
+}
+function placeBall(side){ const p=ballPos(side); $("ball").style.transform=`translate(${p.x}px,${p.y}px)`; ballSide=side; }
+function kick(from){
+  const to = from==="left"?"right":"left";
+  const f=$(from==="left"?"fLeft":"fRight");
+  f.classList.add("kick");
+  const a=ballPos(from), b=ballPos(to);
+  const peak=Math.max(10, Math.min(a.y,b.y)-120);
+  const pow=$("pow"); pow.style.left=(a.x-10)+"px"; pow.style.top=(a.y-60)+"px";
+  pow.classList.remove("show"); void pow.offsetWidth; pow.classList.add("show");
+  setTimeout(()=>f.classList.remove("kick"),260);
+  const anim=$("ball").animate([
+    {transform:`translate(${a.x}px,${a.y}px) rotate(0deg)`},
+    {transform:`translate(${(a.x+b.x)/2}px,${peak}px) rotate(${to==="right"?360:-360}deg)`},
+    {transform:`translate(${b.x}px,${b.y}px) rotate(${to==="right"?720:-720}deg)`}
+  ],{duration:1100,easing:"cubic-bezier(.3,.1,.3,1)",fill:"forwards"});
+  return anim.finished.then(()=>{ anim.cancel(); placeBall(to); });
+}
+function setActive(side){ $("fLeft").classList.toggle("active",side==="left"); $("fRight").classList.toggle("active",side==="right"); }
+
+function render(){
+  const q=deck[round % deck.length], who=$("who"), go=$("go"), qEl=$("q");
+  qEl.textContent=q; qEl.classList.remove("small"); $("askback").classList.remove("show"); $("tip").textContent="";
+  if(step===0){
+    who.className="who left"; who.textContent=`🥋 ${leftN()} asks`;
+    go.className="go to-right"; go.textContent=`Kick it to ${rightN()}! ➜`;
+  } else if(step===1){
+    who.className="who right"; who.textContent=`🥋 ${rightN()}'s turn`;
+    qEl.classList.add("small"); $("askback").classList.add("show");
+    go.className="go to-left"; go.textContent="⬅ Kick it back!";
+  } else {
+    who.className="who left"; who.textContent=`🥋 ${leftN()}'s turn`;
+    qEl.classList.add("small"); $("tip").textContent=`${leftN()} answers the question too.`;
+    go.className="go next"; go.textContent = round+1>=ROUNDS ? "Get your black belt! 🥋" : `Earn the ${BELTS[round][0]} belt 🥋`;
+  }
+}
+async function advance(){
+  if(busy) return; busy=true; $("go").disabled=true;
+  if(step===0){ await kick("left"); setActive("right"); step=1; }
+  else if(step===1){ await kick("right"); setActive("left"); step=2; }
+  else { round++; step=0; belts(); if(round>=ROUNDS){ finish(); busy=false; $("go").disabled=false; return; } }
+  render(); busy=false; $("go").disabled=false;
+}
+function finish(){
+  $("play").style.display="none"; $("finish").classList.add("show");
+  $("finishText").textContent=`Great talking, ${rightN()}! You kicked the conversation back every time.`;
+  const go=$("go"); go.className="go next"; go.textContent="Train again 🔁";
+}
+function reset(){
+  round=0; step=0; buildDeck(); belts(); setActive("left");
+  $("play").style.display=""; $("finish").classList.remove("show");
+  placeBall("left"); render();
+}
+$("go").addEventListener("click",()=>{ if(round>=ROUNDS) reset(); else advance(); });
+$("topics").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b||busy) return;
+  document.querySelectorAll("#topics button").forEach(x=>x.classList.toggle("on",x===b));
+  topic=b.dataset.t; reset();
+});
+["leftName","rightName"].forEach(id=>{
+  $(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
+  $(id).addEventListener("input",()=>{ if(round<ROUNDS) render(); });
+  $(id).addEventListener("blur",e=>{ if(!e.target.textContent.trim()) e.target.textContent=""; });
+});
+document.addEventListener("keydown",e=>{
+  if(document.activeElement.isContentEditable) return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();$("go").click()}
+});
+window.addEventListener("resize",()=>{ if(!busy) placeBall(ballSide); });
+window.addEventListener("load",reset);
+</script>
+</body>
+</html>
