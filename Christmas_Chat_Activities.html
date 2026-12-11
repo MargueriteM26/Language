@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Chat Activities</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#1d5c43;--dark:#123b2b;--red:#c8323c;--gold:#e8b64c;--cream:#fff8ec;--ink:#2b2b2b}
+  body{margin:0;font-family:'Nunito','Segoe UI',Arial,sans-serif;font-weight:700;color:var(--ink);
+    background:var(--green) radial-gradient(circle at 20% 10%,#2a7a59 0,transparent 40%),radial-gradient(circle at 80% 90%,#2a7a59 0,transparent 40%);min-height:100vh}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.7;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
+  header{text-align:center;padding:18px 10px 6px;position:relative;z-index:1}
+  h1{margin:0;font-family:'Mountains of Christmas',Georgia,serif;font-size:2.8rem;color:#fff;text-shadow:0 3px 0 var(--red)}
+  nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;position:relative;z-index:1}
+  nav button{font:inherit;font-size:1.15rem;border:none;border-radius:30px;padding:10px 22px;cursor:pointer;background:var(--cream);color:var(--dark);box-shadow:0 4px 0 #0005}
+  nav button.on{background:var(--red);color:#fff}
+  main{max-width:1000px;margin:0 auto;padding:12px 16px 40px;position:relative;z-index:1}
+  .panel{display:none;background:var(--cream);border-radius:22px;padding:22px;box-shadow:0 8px 0 #0004}
+  .panel.on{display:block}
+  h2{margin:0 0 6px;color:var(--red);font-size:1.7rem}
+  .sub{margin:0 0 16px;color:#555;font-size:1.1rem}
+  .q{background:#fff;border:3px solid #e7dcc5;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+  .q h3{margin:0 0 10px;font-size:1.35rem;color:var(--dark)}
+  .q h3 small{font-size:.9rem;color:#888;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font:inherit;font-size:1.1rem;border:3px solid #ddd;background:#fff;border-radius:16px;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:transform .1s}
+  .chip:hover{transform:translateY(-2px)}
+  .chip .e{font-size:1.6rem}
+  .chip.sel{border-color:var(--green);background:#e3f4ea}
+  .own{font:inherit;font-size:1.05rem;padding:9px 12px;border:3px dashed #ccc;border-radius:14px;min-width:220px}
+  .own:focus{outline:none;border-color:var(--gold)}
+  .btn{font:inherit;font-size:1.2rem;border:none;border-radius:30px;padding:12px 26px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 4px 0 #7a1c22}
+  .btn.g{background:var(--green);box-shadow:0 4px 0 var(--dark)}
+  .btn:active{transform:translateY(3px);box-shadow:none}
+  .chatcard{background:#fff;border:6px solid var(--red);border-radius:22px;padding:20px 22px;margin:18px 0;position:relative}
+  .chatcard:before{content:'🎄';position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:2.6rem}
+  .chatcard h3{text-align:center;font-family:'Mountains of Christmas',Georgia,serif;font-size:2.2rem;color:var(--green);margin:8px 0 12px}
+  .line{display:flex;gap:10px;padding:9px 0;border-bottom:2px dotted #e3d6bb;font-size:1.2rem}
+  .line:last-child{border:none}
+  .line .qq{color:#777;min-width:42%}
+  .line .aa{color:var(--dark)}
+  .empty{color:#bbb;font-style:italic}
+  .center{text-align:center}
+
+  /* card designer */
+  .step{background:#fff;border:3px solid #e7dcc5;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+  .step h3{margin:0 0 10px;font-size:1.3rem;color:var(--dark)}
+  .step h3 span{display:inline-block;background:var(--gold);color:#fff;border-radius:50%;width:32px;height:32px;text-align:center;line-height:32px;margin-right:8px}
+  .fronts .chip .e{font-size:2.4rem}
+  .tip{background:#fff3cf;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:1rem;display:none}
+  .cardwrap{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+  .xcard{width:290px;height:400px;border-radius:12px;box-shadow:0 10px 24px #0004;position:relative;overflow:hidden}
+  .xfront{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+  .xfront .big{font-size:8rem;line-height:1}
+  .xfront .t{font-family:'Mountains of Christmas',Georgia,serif;font-size:2.4rem;margin-top:14px;text-shadow:0 2px 0 #0004}
+  .xinside{background:#fffdf7;border:2px solid #eee;padding:30px 24px;display:flex;flex-direction:column;font-size:1.35rem;color:#333}
+  .xinside .to{margin-bottom:22px}
+  .xinside .msg{flex:1}
+  .xinside .msg p{margin:0 0 12px}
+  .xinside .sign{text-align:right}
+  .say{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .say div{background:#e3f4ea;border-radius:16px;padding:12px 14px;font-size:1.15rem}
+  .say div b{display:block;color:var(--green);font-size:.95rem;margin-bottom:4px}
+  @media(max-width:640px){.say{grid-template-columns:1fr}}
+
+  /* reply activity */
+  .scene{display:flex;gap:16px;align-items:center;background:#fff;border-radius:18px;border:3px solid #e7dcc5;padding:16px;margin-bottom:14px}
+  .scene .e{font-size:4.4rem}
+  .scene .ctx{font-size:1.25rem;color:#555}
+  .bubble{background:var(--dark);color:#fff;border-radius:20px 20px 20px 4px;padding:14px 18px;font-size:1.45rem;display:inline-block;margin:6px 0 16px}
+  .bubble small{display:block;font-size:.95rem;color:var(--gold)}
+  .replies{display:flex;flex-direction:column;gap:10px}
+  .reply{font:inherit;font-size:1.3rem;text-align:left;background:#fff;border:3px solid #ddd;border-radius:16px;padding:12px 16px;cursor:pointer}
+  .reply:hover{border-color:var(--gold)}
+  .reply.ok{border-color:#2e9b5f;background:#e3f4ea}
+  .reply.no{border-color:#d99;background:#fdeeee;opacity:.7}
+  .fb{min-height:44px;font-size:1.2rem;margin:12px 0;padding:10px 14px;border-radius:14px;display:none}
+  .fb.ok{display:block;background:#e3f4ea;color:#1d6b40}
+  .fb.no{display:block;background:#fff3cf;color:#7a5a00}
+  .progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+  .baubles{font-size:1.5rem;letter-spacing:2px}
+  .navrow{display:flex;justify-content:space-between;margin-top:10px}
+
+
+  /* build a chat */
+  .who-line{font-size:1.25rem;margin-bottom:10px;color:var(--dark)}
+  .convo{background:#fff;border:3px solid #e7dcc5;border-radius:18px;padding:14px;min-height:120px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .msgrow{display:flex;align-items:flex-end;gap:8px;animation:popin .3s}
+  .msgrow.b{flex-direction:row-reverse}
+  .msgrow .av{font-size:1.9rem}
+  .sb{max-width:70%;padding:10px 16px;border-radius:18px;font-size:1.25rem}
+  .msgrow.a .sb{background:#e9eef7;border-bottom-left-radius:4px}
+  .msgrow.b .sb{background:#e3f4ea;border-bottom-right-radius:4px}
+  .slot{border:3px dashed #ddd;border-radius:18px;padding:10px 16px;color:#bbb;font-size:1.1rem;align-self:center}
+  @keyframes popin{from{transform:scale(.7);opacity:0}}
+  .bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .card-b{font:inherit;font-size:1.2rem;background:#fff;border:3px solid #ddd;border-radius:18px;padding:10px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .card-b:hover{border-color:var(--gold)}
+  .card-b.wob{animation:wob .4s;border-color:#d99}
+  @keyframes wob{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  /* present guessing */
+  .gp{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .gpBox{position:relative;width:170px;height:170px;flex:none}
+  .gpBox:before{content:'';position:absolute;bottom:0;left:10px;right:10px;height:120px;background:var(--red);border-radius:10px;box-shadow:inset 0 -10px 0 #0002;transition:.5s}
+  .gpLid{position:absolute;bottom:112px;left:0;right:0;height:32px;background:#d8434c;border-radius:8px;transition:transform .7s,opacity .7s;z-index:2}
+  .gpRib{position:absolute;bottom:0;left:50%;width:24px;height:144px;margin-left:-12px;background:var(--gold);z-index:3;transition:opacity .5s}
+  .gpBow{position:absolute;bottom:134px;left:50%;transform:translateX(-50%);font-size:2.6rem;z-index:4;transition:transform .7s,opacity .7s}
+  .gpInside{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:5rem;opacity:0;transform:scale(.3);transition:.6s .3s;z-index:5}
+  .gpBox.open .gpLid{transform:translate(60px,-60px) rotate(40deg);opacity:0}
+  .gpBox.open .gpBow{transform:translate(-50%,-80px);opacity:0}
+  .gpBox.open .gpRib{opacity:0}
+  .gpBox.open .gpInside{opacity:1;transform:scale(1)}
+  .gpBox.shake{animation:wob .4s}
+  .gpLog{flex:1;min-width:260px;background:#fff;border:3px solid #e7dcc5;border-radius:18px;padding:12px 16px;min-height:150px;font-size:1.15rem}
+  .gpLog div{padding:4px 0}
+  .gpH{margin:14px 0 8px;color:var(--dark);font-size:1.25rem}
+  .chip.used{opacity:.45}
+  .lv{display:flex;gap:8px;margin:0 0 12px}
+  .lv button{font:inherit;font-size:1.05rem;border:3px solid var(--green);background:#fff;color:var(--green);border-radius:30px;padding:7px 18px;cursor:pointer}
+  .lv button.on{background:var(--green);color:#fff}
+  .yn{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .starter{font-size:1.3rem;color:var(--red);margin-top:10px;min-height:1.5em}
+  .note{font-size:1rem;color:#777;background:#fff3cf;border-radius:12px;padding:8px 12px;margin-bottom:10px}
+  .chip.pick{border-color:var(--red);background:#fdeeee}
+  @media print{
+    body{background:#fff}
+    header,nav,.snow,.noprint{display:none!important}
+    .panel{display:none!important;box-shadow:none}
+    body[data-print="card"] #p2{display:block!important;padding:0}
+    body[data-print="card"] #p2 > *:not(.cardwrap){display:none!important}
+    .xcard{box-shadow:none;border:1px solid #999}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<header><h1>Christmas Chat</h1></header>
+<nav class="noprint">
+  <button class="on" onclick="tab(1)">💬 Build a chat</button>
+  <button onclick="tab(2)">🎁 What's in the present?</button>
+  <button onclick="tab(3)">💌 Write a card</button>
+  <button onclick="tab(4)">🙂 Pick a reply</button>
+</nav>
+<main>
+
+<!-- ============ A. BUILD A CHAT ============ -->
+<section class="panel on" id="pa">
+  <div class="progress">
+    <h2 style="margin:0">Build a chat</h2>
+    <div><span id="bcCount"></span></div>
+  </div>
+  <p class="sub">Click the chat bubbles in the right order to build the conversation.</p>
+  <div class="who-line" id="bcWho"></div>
+  <div class="convo" id="convo"></div>
+  <div class="bank" id="bank"></div>
+  <div class="fb" id="bcFb"></div>
+  <div class="navrow noprint">
+    <button class="btn g" onclick="bcGo(-1)">◀ Back</button>
+    <button class="btn g" onclick="bcUndo()">↩ Undo</button>
+    <button class="btn" id="bcNext" onclick="bcGo(1)">Next chat ▶</button>
+  </div>
+</section>
+
+<!-- ============ B. WHAT'S IN THE PRESENT ============ -->
+<section class="panel" id="pb">
+  <div class="progress">
+    <h2 style="margin:0">What's in the present?</h2>
+    <div><span id="gpCount"></span></div>
+  </div>
+  <div class="lv noprint"><button class="on" id="lv1" onclick="gpLevel(1)">⭐ Level 1: Question cards</button><button id="lv2" onclick="gpLevel(2)">⭐⭐ Level 2: My own questions</button></div>
+  <p class="sub" id="gpSub">Ask questions to find out what's inside. When you think you know, make a guess!</p>
+  <div class="note" id="gpNote" style="display:none">🤫 Marguerite: pick one of the presents at the bottom in your head and keep it secret!</div>
+  <div class="gp">
+    <div class="gpBox" id="gpBox"><div class="gpLid"></div><div class="gpRib"></div><div class="gpBow">🎀</div><div class="gpInside" id="gpInside"></div></div>
+    <div class="gpLog" id="gpLog"><div class="empty">Your questions will show here.</div></div>
+  </div>
+  <div id="gpL1">
+    <h3 class="gpH">❓ Ask a question</h3>
+    <div class="chips" id="gpQs"></div>
+  </div>
+  <div id="gpL2" style="display:none">
+    <h3 class="gpH">🗣️ Make up your own question and say it out loud</h3>
+    <input class="own" id="g2q" style="width:100%;max-width:520px" placeholder="✏️ Type your question here (if you want to)">
+    <div class="yn">
+      <span style="font-size:1.1rem;color:#555">Marguerite's answer:</span>
+      <button class="btn g" onclick="g2Answer(true)">✅ Yes</button>
+      <button class="btn" onclick="g2Answer(false)">❌ No</button>
+      <button class="btn" style="background:var(--gold);color:#3a1a00;box-shadow:0 4px 0 #8a6516" onclick="g2Starter()">💡 Stuck? Get a starter</button>
+    </div>
+    <div class="starter" id="g2Start"></div>
+  </div>
+  <h3 class="gpH">🤔 Make a guess</h3>
+  <div class="chips" id="gpGuess"></div>
+  <div class="fb" id="gpFb"></div>
+  <div class="yn" id="g2Check" style="display:none">
+    <span style="font-size:1.1rem;color:#555">Marguerite:</span>
+    <button class="btn g" onclick="g2Check(true)">🎉 Yes, that's it!</button>
+    <button class="btn" onclick="g2Check(false)">No, it isn't</button>
+  </div>
+  <div class="navrow noprint">
+    <span></span>
+    <button class="btn" id="gpNext" onclick="gpNew()">Next present ▶</button>
+  </div>
+</section>
+
+<!-- ============ 2. CARD ============ -->
+<section class="panel" id="p2">
+  <h2>Write a Christmas card</h2>
+  <p class="sub">Make a card for someone special.</p>
+
+  <div class="step"><h3><span>1</span>Pick the front</h3><div class="chips fronts" id="fronts"></div></div>
+  <div class="step"><h3><span>2</span>Who is it for?</h3>
+    <div class="chips" id="who"></div>
+    <div style="margin-top:10px"><input class="own" id="whoOwn" placeholder="Type their name..." oninput="setWhoOwn(this.value)"></div>
+  </div>
+  <div class="step"><h3><span>3</span>What do you want to say? <small style="color:#888;font-size:.9rem">Pick 1 or 2</small></h3>
+    <div class="chips" id="msgs"></div>
+  </div>
+  <div class="step"><h3><span>4</span>Sign your card</h3>
+    <div class="chips" id="signs"></div>
+    <div class="tip" id="signTip"></div>
+    <div style="margin-top:10px"><input class="own" id="fromName" placeholder="Type your name" oninput="card.from=this.value;drawCard()"></div>
+  </div>
+
+  <div class="cardwrap" id="cardwrap">
+    <div class="xcard xfront" id="xfront"></div>
+    <div class="xcard xinside" id="xinside"></div>
+  </div>
+
+  <div class="step noprint">
+    <h3>🎁 Giving your card</h3>
+    <div class="say">
+      <div><b>When I give my card, I can say:</b>"This is for you. Merry Christmas!"</div>
+      <div><b>When someone gives me a card, I can say:</b>"Thank you, that's lovely!"</div>
+    </div>
+  </div>
+  <div class="center noprint"><button class="btn" onclick="printIt('card')">🖨️ Print my card</button></div>
+</section>
+
+<!-- ============ 3. PICK A REPLY ============ -->
+<section class="panel" id="p3">
+  <div class="progress">
+    <h2 style="margin:0">Pick a reply</h2>
+    <div><span id="count"></span> &nbsp; <span class="baubles" id="baubles"></span></div>
+  </div>
+  <p class="sub">Read what happened. Then pick the reply that fits best.</p>
+  <div class="scene"><div class="e" id="sEmoji"></div><div class="ctx" id="sCtx"></div></div>
+  <div class="bubble" id="sBubble"></div>
+  <div class="replies" id="replies"></div>
+  <div class="fb" id="fb"></div>
+  <div class="navrow noprint">
+    <button class="btn g" onclick="go(-1)">◀ Back</button>
+    <button class="btn" id="nextBtn" onclick="go(1)">Next ▶</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- general ---------- */
+const $=id=>document.getElementById(id);
+function tab(n){
+  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===n-1));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',i===n-1));
+}
+function printIt(which){document.body.dataset.print=which;window.print();}
+window.addEventListener('afterprint',()=>{document.body.dataset.print='';});
+let ac;
+function chime(good){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const notes=good?[659,784,1047]:[392,330];
+    notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+      const t=ac.currentTime+k*.11;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}
+}
+(function(){const s=$('snow');for(let i=0;i<28;i++){const f=document.createElement('div');f.className='flake';f.textContent='❄';
+  f.style.left=Math.random()*100+'%';f.style.fontSize=(10+Math.random()*16)+'px';
+  f.style.animationDuration=(8+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';s.appendChild(f)}})();
+function joinList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+
+/* ---------- A. BUILD A CHAT (edit chats here; lines in the right order; 'a' = other person, 'b' = you) ---------- */
+const CHATS=[
+ {who:"Mum",av:"👩",where:"It's Christmas morning at home.",lines:[["a","Morning! Merry Christmas!"],["b","Merry Christmas, Mum!"],["a","Are you ready to open your presents?"],["b","Yes! I'm so excited."],["a","Come on then, let's go!"]]},
+ {who:"Jan",av:"💁‍♀️",where:"It's Monday morning on reception.",lines:[["a","Morning! Did you have a nice weekend?"],["b","Yes, thanks. I put the tree up!"],["a","Lovely! What colour are your lights?"],["b","Red and gold. What about yours?"],["a","Ours are blue!"]]},
+ {who:"Beth",av:"🛍️",where:"You're at the charity shop.",lines:[["a","Hi! Are you ready for Christmas?"],["b","Nearly! Are you?"],["a","Not yet! I still need to go shopping."],["b","Good luck! See you next week."],["a","Bye! Merry Christmas!"]]},
+ {who:"Molly",av:"👭",where:"You're at a Christmas party.",lines:[["b","Hi Molly! I love your Christmas jumper!"],["a","Thanks! My mum got it for me."],["b","What are you doing for Christmas?"],["a","Going to my nan's. What about you?"],["b","I'm staying at home with my family."]]},
+ {who:"Dad",av:"👨",where:"Dad has a present for you.",lines:[["a","Here's a present for you!"],["b","Thank you, Dad! Can I open it?"],["a","Yes, go on!"],["b","Wow, a bag! I love it!"],["a","I'm so glad you like it."]]},
+ {who:"Paula",av:"📦",where:"It's busy at the charity shop.",lines:[["a","Wow, lots of donations today!"],["b","I know! Shall I help you sort them?"],["a","Yes, please. That would be great."],["b","Where do the Christmas jumpers go?"],["a","On the rail by the window. Thanks!"]]},
+ {who:"Vanessa",av:"🎄",where:"It's your first day back at the charity shop after Christmas.",lines:[["a","Hi! Did you have a nice Christmas?"],["b","Yes, lovely thanks! Did you?"],["a","Yes! I ate too much!"],["b","Me too! What did you get?"],["a","Some new slippers!"]]},
+ {who:"Alex",av:"📱",where:"Alex phones you on New Year's Day.",lines:[["b","Hi Alex! Happy New Year!"],["a","Happy New Year! What did you do last night?"],["b","I watched the fireworks. Did you?"],["a","Yes! They were amazing."],["b","Let's meet up soon!"]]}
+];
+let bc=0,placed=[],bankOrder=[];
+function bcLoad(){
+  placed=[];const n=CHATS[bc].lines.length;
+  do{bankOrder=shuffle([...Array(n).keys()])}while(bankOrder.every((v,k)=>v===k));
+  bcDraw();
+}
+function bcDraw(){
+  const c=CHATS[bc];
+  $('bcCount').textContent=`Chat ${bc+1} of ${CHATS.length}`;
+  $('bcWho').innerHTML=`${c.av} <b>${c.who}</b> &nbsp;·&nbsp; ${c.where}`;
+  let html=placed.map(k=>{const L=c.lines[k];return `<div class="msgrow ${L[0]}"><div class="av">${L[0]==='a'?c.av:'⭐'}</div><div class="sb">${L[1]}</div></div>`}).join('');
+  if(placed.length<c.lines.length)html+=`<div class="slot">What comes ${placed.length?'next':'first'}?</div>`;
+  $('convo').innerHTML=html;
+  $('bank').innerHTML=bankOrder.filter(k=>!placed.includes(k)).map(k=>{const L=c.lines[k];
+    return `<button class="card-b" id="bk${k}" onclick="bcPick(${k})"><span>${L[0]==='a'?c.av:'⭐'}</span>${L[1]}</button>`}).join('');
+  const done=placed.length===c.lines.length;
+  $('bcFb').className=done?'fb ok':'fb';$('bcFb').textContent=done?'🌟 Great chat! That sounds just right.':'';
+  $('bcNext').textContent=bc===CHATS.length-1?'Start again ↺':'Next chat ▶';
+}
+function bcPick(k){
+  if(k===placed.length){placed.push(k);chime(true);bcDraw();if(placed.length===CHATS[bc].lines.length)chime(true);}
+  else{const b=$('bk'+k);b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');chime(false);
+    $('bcFb').className='fb no';$('bcFb').textContent='Hmm, not yet. What would come next?';}
+}
+function bcUndo(){placed.pop();bcDraw();}
+function bcGo(d){if(d>0&&bc===CHATS.length-1){bc=0}else{bc=Math.max(0,Math.min(CHATS.length-1,bc+d))}bcLoad();}
+
+/* ---------- B. WHAT'S IN THE PRESENT? (edit questions and presents here) ---------- */
+const GQ=[["eat","🍴","Can you eat it?"],["wear","👕","Can you wear it?"],["soft","☁️","Is it soft?"],["play","🎲","Can you play with it?"],["read","👀","Can you read it?"],["sound","🔊","Does it make a sound?"],["ears","👂","Is it for your ears?"],["face","😊","Is it for your face?"],["feet","🦶","Is it for your feet?"]];
+const GP=[
+ ["🧣","a scarf",["wear","soft"]],
+ ["🧦","some socks",["wear","soft","feet"]],
+ ["🎧","some headphones",["wear","ears","sound"]],
+ ["🍫","some chocolate",["eat"]],
+ ["📚","a book",["read"]],
+ ["🧸","a teddy",["soft","play"]],
+ ["🎮","a game",["play","sound"]],
+ ["💄","some makeup",["face"]]
+];
+let gpOrder=shuffle([...GP.keys()]),gpI=0,gpAsked=[],gpDone=false;
+function gpNew(){
+  if(gpLv===2){g2Reset();return}
+  if(gpI>=GP.length-1){gpOrder=shuffle([...GP.keys()]);gpI=0}else if(gpAsked.length||gpDone){gpI++}
+  gpAsked=[];gpDone=false;gpDraw();
+}
+function gpDraw(){
+  const p=GP[gpOrder[gpI]];
+  $('gpCount').textContent=`Present ${gpI+1} of ${GP.length}`;
+  $('gpBox').className='gpBox'+(gpDone?' open':'');
+  $('gpInside').textContent=p[0];
+  $('gpQs').innerHTML=GQ.map((q,k)=>`<button class="chip ${gpAsked.includes(k)?'used':''}" onclick="gpAsk(${k})"><span class="e">${q[1]}</span>${q[2]}</button>`).join('');
+  $('gpGuess').innerHTML=GP.map((g,k)=>`<button class="chip" id="gg${k}" onclick="gpGuess(${k})"><span class="e">${g[0]}</span></button>`).join('');
+  $('gpLog').innerHTML=gpAsked.length?gpAsked.map(k=>{const yes=p[2].includes(GQ[k][0]);
+    return `<div>${GQ[k][2]} &nbsp;<b style="color:${yes?'#1d6b40':'#c8323c'}">${yes?'✅ Yes!':'❌ No.'}</b></div>`}).join(''):'<div class="empty">Your questions will show here.</div>';
+  $('gpFb').className='fb';$('gpFb').textContent='';
+}
+function gpAsk(k){
+  if(gpDone)return;
+  if(!gpAsked.includes(k))gpAsked.push(k);
+  gpDraw();
+  const yes=GP[gpOrder[gpI]][2].includes(GQ[k][0]);chime(yes);
+  const b=$('gpBox');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+}
+function gpGuess(k){
+  if(gpLv===2)return g2Guess(k);
+  if(gpDone)return;
+  const p=GP[gpOrder[gpI]],g=GP[k];
+  if(k===gpOrder[gpI]){
+    gpDone=true;gpDraw();chime(true);setTimeout(()=>chime(true),250);
+    $('gpFb').className='fb ok';
+    $('gpFb').innerHTML=`🎉 "Is it ${g[1]}?" Yes, it is! You asked ${gpAsked.length} question${gpAsked.length===1?'':'s'}.<br>Now say: <b>"Thank you! I love it!"</b>`;
+  }else{
+    chime(false);$('gg'+k).classList.add('used');
+    $('gpFb').className='fb no';$('gpFb').textContent=`"Is it ${g[1]}?" No, it isn't. Ask another question!`;
+  }
+}
+
+/* ---------- 2. CARD (edit options here) ---------- */
+const FRONTS=[["🎄","Merry Christmas","#1d5c43"],["⛄","Happy Christmas","#2f6fa8"],["🎁","Merry Christmas","#c8323c"],["⭐","Season's Greetings","#1b2a52"],["🦌","Merry Christmas","#8a5a2b"],["🔔","Happy Christmas","#7a2a6a"]];
+const WHO=[["👩","Mum","family"],["👨","Dad","family"],["🙂","Alex","friend"],["👭","Molly","friend"],["💁‍♀️","Jan","work"],["🛍️","Beth","work"],["📦","Paula","work"],["🎄","Vanessa","work"],["🧑‍💼","my work coach","work"]];
+const MSGS=["Merry Christmas!","Have a lovely Christmas!","Happy New Year!","Thank you for all your help.","Thank you for being a great friend.","I hope you have a lovely time.","See you soon."];
+const SIGNS=["Love from","Lots of love from","From","Best wishes from"];
+const card={front:0,who:-1,whoOwn:'',msgs:[],sign:-1,from:''};
+function buildCard(){
+  $('fronts').innerHTML=FRONTS.map((f,i)=>`<button class="chip" id="f${i}" onclick="card.front=${i};mark('f',FRONTS.length,[${i}]);drawCard()"><span class="e">${f[0]}</span></button>`).join('');
+  $('who').innerHTML=WHO.map((w,i)=>`<button class="chip" id="w${i}" onclick="setWho(${i})"><span class="e">${w[0]}</span>${w[1]}</button>`).join('');
+  $('msgs').innerHTML=MSGS.map((m,i)=>`<button class="chip" id="m${i}" onclick="setMsg(${i})">${m}</button>`).join('');
+  $('signs').innerHTML=SIGNS.map((s,i)=>`<button class="chip" id="s${i}" onclick="setSign(${i})">${s}</button>`).join('');
+  mark('f',FRONTS.length,[0]);drawCard();
+}
+function mark(p,n,sel){for(let i=0;i<n;i++)$(p+i).classList.toggle('sel',sel.includes(i));}
+function setWho(i){card.who=i;card.whoOwn='';$('whoOwn').value='';mark('w',WHO.length,[i]);chime(true);signTip();drawCard();}
+function setWhoOwn(v){card.whoOwn=v.trim();signTip();drawCard();}
+function setMsg(i){const k=card.msgs.indexOf(i);if(k>-1)card.msgs.splice(k,1);else{if(card.msgs.length>=2)card.msgs.shift();card.msgs.push(i)}mark('m',MSGS.length,card.msgs);chime(true);drawCard();}
+function setSign(i){card.sign=i;mark('s',SIGNS.length,[i]);chime(true);signTip();drawCard();}
+function signTip(){
+  const t=$('signTip');t.style.display='none';
+  if(card.who<0||card.sign<0)return;
+  const kind=WHO[card.who][2];
+  if(kind==='work'&&card.sign<2){t.textContent='💡 For someone at work or college, "From" or "Best wishes from" might fit better.';t.style.display='block';}
+}
+function toName(){
+  if(card.whoOwn)return card.whoOwn;
+  if(card.who<0)return '...';
+  const n=WHO[card.who][1];
+  if(/^my /.test(n))return '<span class="empty">type their name</span>';
+  return n;
+}
+function drawCard(){
+  const f=FRONTS[card.front];
+  $('xfront').style.background=`linear-gradient(160deg,${f[2]},#0d2219)`;
+  $('xfront').innerHTML=`<div class="big">${f[0]}</div><div class="t">${f[1]}</div>`;
+  const msgs=card.msgs.length?card.msgs.map(i=>`<p>${MSGS[i]}</p>`).join(''):'<p class="empty">Your message...</p>';
+  const sign=card.sign<0?'<span class="empty">Love from...</span>':SIGNS[card.sign];
+  const from=card.from?card.from:'<span class="empty">your name</span>';
+  $('xinside').innerHTML=`<div class="to">Dear ${toName()},</div><div class="msg">${msgs}</div><div class="sign">${sign}<br>${from} ❤️</div>`;
+}
+buildCard();
+
+/* ---------- 3. PICK A REPLY (edit scenes here; first reply is the best fit) ---------- */
+const SC=[
+ ["🎉","You went to a Christmas party at the weekend. You danced all night.","Molly","How was your weekend?",["Good! I went to a Christmas party.","Rubbish.","Yes, please."]],
+ ["🤧","You had a cold all weekend and stayed in bed.","Alex","How was your weekend?",["Rubbish! I had a cold.","Brilliant!","Merry Christmas."]],
+ ["🧦","Dad gives you some socks. They are not your favourite.","Dad","Do you like your present?",["Thank you, that's kind.","Rubbish.","I don't know."]],
+ ["🎧","You open a present. It's the headphones you wanted!","Mum","What do you think of your present?",["I love it! Thank you!","Rubbish.","OK."]],
+ ["🚌","It snowed. Your bus was very late and you were cold.","Jan","How was your journey?",["Rubbish! The bus was really late.","Lovely, thanks.","Yes."]],
+ ["🍽️","Mum made Christmas dinner. It tasted lovely.","Mum","Did you enjoy your dinner?",["Yes, it was lovely. Thank you!","Rubbish.","I don't know."]],
+ ["🌧️","It's pouring with rain at break time.","Beth","What's it like outside?",["Rubbish! It's pouring.","Sunny and warm.","Thank you."]],
+ ["🎅","Paula is wearing a new Christmas jumper.","Paula","Do you like my Christmas jumper?",["Yes, it's really nice!","Rubbish.","No."]],
+ ["🎟️","You helped at the Tombola stall. It was busy and fun.","Mum","How was the Tombola?",["Really fun! It was busy.","Rubbish.","I don't know."]],
+ ["🔥","You baked mince pies but they got burnt.","Molly","How did your baking go?",["Rubbish! They got burnt.","Perfect!","Merry Christmas."]],
+ ["🥦","Dad made sprouts. You don't like sprouts.","Dad","What do you think of my cooking?",["Thank you for making dinner, Dad.","Rubbish.","Yuck."]],
+ ["💌","Alex made you a Christmas card.","Alex","Do you like the card I made you?",["I love it, thank you!","Rubbish.","OK."]],
+ ["❄️","The Christmas party was cancelled because of the snow.","Molly","Are you going to the party?",["No, it got cancelled. Rubbish!","Yes, see you there!","I like parties."]],
+ ["📬","You had a good day on reception. It was busy but fun.","Jan","How's your day been?",["Good, thanks. It's been busy!","Rubbish.","Whatever."]],
+ ["🎬","You watched a Christmas film. It was boring and you fell asleep.","Alex","What did you think of the film?",["Rubbish! I fell asleep.","It was amazing!","Yes, please."]],
+ ["🎄","You had a lovely Christmas Day with your family.","Vanessa","Did you have a nice Christmas?",["Yes, lovely thanks! Did you?","Rubbish.","Yes, please."]]
+];
+const GOOD=["That fits! 🌟","Great choice! 🌟","Yes! That fits really well. 🌟","Lovely reply! 🌟"];
+let si=0;const done=SC.map(()=>false);let order=SC.map(s=>shuffle([0,1,2]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawScene(){
+  const s=SC[si];
+  $('sEmoji').textContent=s[0];$('sCtx').textContent=s[1];
+  $('sBubble').innerHTML=`<small>${s[2]} says:</small>"${s[3]}"`;
+  $('replies').innerHTML=order[si].map(k=>`<button class="reply" id="r${k}" onclick="choose(${k})">${s[4][k]}</button>`).join('');
+  $('fb').className='fb';$('fb').textContent='';
+  if(done[si]){$('r0').classList.add('ok');}
+  $('count').textContent=`${si+1} of ${SC.length}`;
+  $('baubles').textContent=done.map(d=>d?'🔴':'⚪').join('');
+  $('nextBtn').textContent=si===SC.length-1?'Start again ↺':'Next ▶';
+}
+function choose(k){
+  const s=SC[si];
+  if(k===0){
+    $('r0').classList.add('ok');done[si]=true;chime(true);
+    $('fb').className='fb ok';$('fb').textContent=GOOD[Math.floor(Math.random()*GOOD.length)];
+    $('baubles').textContent=done.map(d=>d?'🔴':'⚪').join('');
+  }else{
+    $('r'+k).classList.add('no');chime(false);
+    $('fb').className='fb no';
+    $('fb').textContent='Hmm. Think about what happened, and how they might feel. Try another one.';
+  }
+}
+function go(d){
+  if(d>0&&si===SC.length-1){si=0;done.fill(false);order=SC.map(()=>shuffle([0,1,2]));drawScene();return}
+  si=Math.max(0,Math.min(SC.length-1,si+d));drawScene();
+}
+drawScene();
+/* ---------- Level 2: own questions (Marguerite answers yes/no) ---------- */
+const STARTERS=["Can you ___ it?","Is it ___?","Is it for your ___?","Does it ___?","Do you ___ it?","Is it something you ___?"];
+let gpLv=1,g2Out=[],g2Log=[],g2Pick=-1,g2Done=false,g2Round=1,g2s=0;
+function gpLevel(n){
+  gpLv=n;$('lv1').classList.toggle('on',n===1);$('lv2').classList.toggle('on',n===2);
+  $('gpL1').style.display=n===1?'block':'none';$('gpL2').style.display=n===2?'block':'none';
+  $('gpNote').style.display=n===2?'block':'none';
+  $('gpSub').textContent=n===1?"Ask questions to find out what's inside. When you think you know, make a guess!":"Think of your own questions to find out what's inside. When you think you know, make a guess!";
+  if(n===2)g2Reset();else{$('g2Check').style.display='none';gpDraw();}
+}
+function g2Reset(){
+  if(g2Log.length||g2Done)g2Round++;
+  g2Log=[];g2Out=[];g2Pick=-1;g2Done=false;$('g2q').value='';$('g2Start').textContent='';$('g2Check').style.display='none';g2Draw();
+}
+function g2Draw(){
+  $('gpCount').textContent=`Present ${g2Round}`;
+  $('gpBox').className='gpBox'+(g2Done?' open':'');
+  $('gpInside').textContent=g2Pick>-1?GP[g2Pick][0]:'';
+  $('gpGuess').innerHTML=GP.map((g,k)=>`<button class="chip ${k===g2Pick&&!g2Done?'pick':''} ${g2Out.includes(k)?'used':''}" id="gg${k}" onclick="gpGuess(${k})"><span class="e">${g[0]}</span></button>`).join('');
+  $('gpLog').innerHTML=g2Log.length?g2Log.map((e,n)=>`<div>${e.q||('Question '+(n+1))} &nbsp;<b style="color:${e.yes?'#1d6b40':'#c8323c'}">${e.yes?'✅ Yes!':'❌ No.'}</b></div>`).join(''):'<div class="empty">Your questions will show here.</div>';
+  if(!g2Done){$('gpFb').className='fb';$('gpFb').textContent='';}
+}
+function g2Answer(yes){
+  if(g2Done)return;
+  let q=$('g2q').value.trim();if(q&&!/[?]$/.test(q))q+='?';
+  g2Log.push({q:q,yes:yes});$('g2q').value='';$('g2Start').textContent='';chime(yes);
+  const b=$('gpBox');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+  g2Draw();
+}
+function g2Starter(){g2s=(g2s+1)%STARTERS.length;$('g2Start').textContent='Try: "'+STARTERS[g2s]+'"';}
+function g2Guess(k){
+  if(g2Done)return;
+  g2Pick=k;g2Draw();
+  $('gpFb').className='fb ok';$('gpFb').innerHTML=`Say: <b>"Is it ${GP[k][1]}?"</b>`;
+  $('g2Check').style.display='flex';
+}
+function g2Check(yes){
+  $('g2Check').style.display='none';
+  if(yes){
+    g2Done=true;g2Draw();chime(true);setTimeout(()=>chime(true),250);
+    $('gpFb').className='fb ok';
+    $('gpFb').innerHTML=`🎉 Yes, it's ${GP[g2Pick][1]}! You asked ${g2Log.length} question${g2Log.length===1?'':'s'}.<br>Now say: <b>"Thank you! I love it!"</b>`;
+  }else{
+    g2Out.push(g2Pick);$('gg'+g2Pick).classList.add('used');chime(false);
+    $('gpFb').className='fb no';$('gpFb').textContent=`No, it isn't ${GP[g2Pick][1]}. Think of another question!`;
+    g2Pick=-1;
+  }
+}
+
+bcLoad();gpDraw();
+</script>
+</body>
+</html>
