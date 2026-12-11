@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass the Present Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Nunito','Segoe UI',Arial,sans-serif;font-weight:700;color:#fff;overflow-x:hidden;
+    background:radial-gradient(ellipse at 50% 0%,#a8323a 0%,#5c1420 50%,#2a0910 100%)}
+  header{text-align:center;padding:14px 10px 0}
+  h1{margin:0;font-family:'Mountains of Christmas',Georgia,serif;font-size:3rem;text-shadow:0 3px 0 #0006}
+  /* lights */
+  .wire{position:relative;max-width:900px;margin:6px auto 0;height:54px}
+  .wire svg{position:absolute;inset:0;width:100%;height:100%}
+  .bulbs{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 10px}
+  .bulb{width:20px;height:30px;border-radius:50% 50% 45% 45%;background:#5b4b4b;margin-top:14px;position:relative;transition:.4s}
+  .bulb:before{content:'';position:absolute;top:-7px;left:5px;width:10px;height:8px;background:#333;border-radius:2px}
+  .bulb.on{box-shadow:0 0 14px 5px currentColor;background:currentColor}
+  .lightlabel{text-align:center;font-size:1rem;opacity:.85;margin-top:2px}
+  main{max-width:1000px;margin:0 auto;padding:6px 18px 30px}
+  /* stage */
+  .stage{position:relative;height:230px;margin:10px 0 6px;background:linear-gradient(#1d5c43,#123b2b);border:5px solid #e8b64c;border-radius:24px;box-shadow:0 10px 30px #0006}
+  .who{position:absolute;top:16px;font-size:1.4rem;background:#0004;padding:6px 16px;border-radius:20px;transition:.3s}
+  .who.l{left:18px}.who.r{right:18px}
+  .who.active{background:#e8b64c;color:#3a1a00;box-shadow:0 0 18px #e8b64c}
+  .present{position:absolute;bottom:26px;left:50%;width:140px;height:130px;transform:translateX(-50%);transition:left .8s cubic-bezier(.5,1.6,.5,1);cursor:default}
+  .present.L{left:20%}.present.R{left:80%}
+  .box{position:absolute;bottom:0;left:0;right:0;height:100px;border-radius:8px;box-shadow:inset 0 -10px 0 #0002,0 8px 14px #0005;transition:background .4s}
+  .lid{position:absolute;bottom:92px;left:-8px;right:-8px;height:28px;border-radius:6px;box-shadow:0 4px 6px #0004;transition:background .4s,transform .5s}
+  .rib-v{position:absolute;bottom:0;left:50%;width:22px;height:120px;transform:translateX(-50%);transition:background .4s}
+  .bow{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);font-size:2.6rem;line-height:1}
+  .present.shake{animation:shake .5s}
+  @keyframes shake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) rotate(-9deg)}75%{transform:translateX(-50%) rotate(9deg)}}
+  .layers{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:1rem;background:#0005;padding:3px 12px;border-radius:12px;white-space:nowrap}
+  /* question */
+  .qcard{background:#fff8ec;color:#2b2b2b;border-radius:22px;padding:18px 22px;margin-top:14px;box-shadow:0 8px 0 #0004;text-align:center}
+  .asker{font-size:1.05rem;color:#c8323c;margin-bottom:4px}
+  .qtext{font-size:2rem;font-weight:900;color:#123b2b;margin-bottom:14px}
+  .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{font:inherit;font-size:1.25rem;border:none;border-radius:30px;padding:13px 26px;cursor:pointer;color:#fff;background:#1d5c43;box-shadow:0 5px 0 #0d2a1f}
+  .btn.red{background:#c8323c;box-shadow:0 5px 0 #6e1a20}
+  .btn.gold{background:#e8b64c;color:#3a1a00;box-shadow:0 5px 0 #8a6516}
+  .btn:active{transform:translateY(4px);box-shadow:none}
+  .ideas{display:none;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .idea{font:inherit;width:200px;background:#fff;border:4px solid #e7dcc5;border-radius:18px;padding:12px;cursor:pointer;font-size:1.15rem;color:#2b2b2b}
+  .idea .e{font-size:2.8rem;display:block}
+  .idea.sel{border-color:#c8323c;background:#fdeeee}
+  .sayit{display:none;margin-top:14px;font-size:1.7rem;color:#123b2b}
+  .sayit span{opacity:.25;transition:opacity .25s}
+  .sayit span.lit{opacity:1;color:#c8323c}
+  .after{display:none;margin-top:16px}
+  .msg{font-size:1.2rem;color:#1d5c43;margin-top:10px;min-height:1.4em}
+  .navs{display:flex;justify-content:space-between;margin-top:12px}
+  .small{font:inherit;background:#0003;color:#fff;border:none;border-radius:16px;padding:6px 14px;cursor:pointer}
+  /* finish */
+  .finish{display:none;text-align:center;padding:30px 10px}
+  .finish .star{font-size:9rem;animation:pop 1s}
+  @keyframes pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .finish h2{font-family:'Mountains of Christmas',Georgia,serif;font-size:3.4rem;margin:6px 0}
+  .stats{display:inline-flex;gap:16px;margin:12px 0 20px;flex-wrap:wrap;justify-content:center}
+  .stats div{background:#fff8ec;color:#123b2b;border-radius:18px;padding:12px 20px;font-size:1.2rem}
+  .stats b{display:block;font-size:2.2rem;color:#c8323c}
+  .confetti{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;animation:drop 2.6s linear forwards}
+  @keyframes drop{to{transform:translateY(110vh) rotate(540deg)}}
+  .spark{position:absolute;pointer-events:none;font-size:1.6rem;animation:spark 1s ease-out forwards}
+  @keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+  .setup{position:fixed;inset:0;background:#2a0910e6;display:flex;align-items:center;justify-content:center;z-index:50}
+  .sbox{background:#fff8ec;color:#123b2b;border-radius:26px;padding:26px 30px;width:min(460px,92vw);text-align:center;box-shadow:0 10px 0 #0005}
+  .sbox h2{margin:4px 0 14px;font-size:2rem;color:#c8323c}
+  .sbox label{display:block;text-align:left;font-size:1.15rem;margin:10px 0 6px}
+  .sbox input{width:100%;font:inherit;font-size:1.4rem;padding:12px 14px;border:3px dashed #e8b64c;border-radius:16px;margin-bottom:6px}
+  .sbox input:focus{outline:none;border-style:solid}
+  .sbox .btn{margin-top:16px}
+  .who{cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>🎁 Pass the Present 🎁</h1></header>
+<div class="wire">
+  <svg viewBox="0 0 900 54" preserveAspectRatio="none"><path d="M0,10 Q75,40 150,12 T300,12 T450,12 T600,12 T750,12 T900,10" fill="none" stroke="#222" stroke-width="3"/></svg>
+  <div class="bulbs" id="bulbs"></div>
+</div>
+<div class="lightlabel">Every answer lights up a light!</div>
+
+<div class="setup" id="setup">
+  <div class="sbox">
+    <div style="font-size:4rem">🎁</div>
+    <h2>Who's playing?</h2>
+    <label>✏️ My name</label>
+    <input id="nP" maxlength="20" placeholder="Write your name">
+    <label>✏️ Who am I playing with?</label>
+    <input id="nB" maxlength="20" placeholder="Mum, Dad, a friend...">
+    <button class="btn red" onclick="startGame()">Let's play! 🎄</button>
+  </div>
+</div>
+<main>
+  <div id="game">
+    <div class="stage">
+      <div class="who l" id="whoL" onclick="openSetup()" title="Click to change names"></div>
+      <div class="who r" id="whoR" onclick="openSetup()" title="Click to change names"></div>
+      <div class="present" id="present">
+        <div class="box" id="box"></div><div class="rib-v" id="rib"></div><div class="lid" id="lid"></div><div class="bow">🎀</div>
+      </div>
+      <div class="layers" id="layers"></div>
+    </div>
+
+    <div class="qcard">
+      <div class="asker" id="asker"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="row" id="choice">
+        <button class="btn" id="ownBtn" onclick="ownAnswer()">💡 I've got an answer!</button>
+        <button class="btn gold" onclick="showHelp()">🙋 Help me</button>
+      </div>
+      <div class="ideas" id="ideas"></div>
+      <div class="sayit" id="sayit"></div>
+      <div class="after" id="after"><button class="btn red" onclick="unwrap()">🎁 Unwrap a layer!</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="navs">
+      <button class="small" onclick="back()">◀ Back</button>
+      <button class="small" onclick="skip()">Skip ▶</button>
+    </div>
+  </div>
+  <div class="finish" id="finish"></div>
+</main>
+
+<script>
+/* Edit the questions here.
+   t:'m' = your chat buddy asks.  t:'y' = you ask your chat buddy. {B} = chat buddy's name.
+   ideas = three help cards: [picture, words to say] */
+const Q=[
+ {t:'m',q:"How are you feeling today?",ideas:[["😊","I'm happy!"],["😴","I'm a bit tired."],["🎄","I'm excited for Christmas!"]]},
+ {t:'m',q:"How did the Tombola go?",ideas:[["🎟️","It was really busy."],["😄","It was fun!"],["🎁","Lots of people won prizes."]]},
+ {t:'m',q:"What did you make for the stall?",ideas:[["🎀","I wrapped the prizes."],["⭐","I made decorations."],["🎄","I made Christmas things."]]},
+ {t:'y',q:"Your turn! Ask {B} a question.",ideas:[["🎄","Are you ready for Christmas?"],["🎁","What are you doing for Christmas?"],["⛄","Do you like Christmas?"]]},
+ {t:'m',q:"Has it been busy at work?",ideas:[["📦","Yes, lots of parcels!"],["📬","The post room is really busy."],["😅","Very busy!"]]},
+ {t:'m',q:"Do you like working on reception?",ideas:[["😄","Yes, I love it."],["😂","We have lots of laughs."],["👋","I say hello to visitors."]]},
+ {t:'m',q:"How do you get to work?",ideas:[["🚌","I get the bus."],["🅿️","I get the Park and Ride."],["🔔","I press the bell for my stop."]]},
+ {t:'m',q:"Are you ready for Christmas?",ideas:[["🎁","Nearly!"],["🎄","Yes, our tree is up."],["🛍️","Not yet. I need to go shopping."]]},
+ {t:'y',q:"Your turn! Ask a question back.",ideas:[["❓","What about you?"],["🌲","Have you put your tree up?"],["🛍️","Have you done your shopping?"]]},
+ {t:'m',q:"What are you doing on Christmas Day?",ideas:[["👨‍👩‍👧","Seeing my family."],["🏠","Staying at home."],["🍽️","Having Christmas dinner."]]},
+ {t:'m',q:"What's your favourite Christmas food?",ideas:[["🦃","Turkey!"],["🥔","Roast potatoes."],["🍫","Chocolate!"]]},
+ {t:'m',q:"What's your favourite Christmas song?",ideas:[["🎤","All I Want for Christmas Is You."],["🎶","Last Christmas."],["🔔","Jingle Bell Rock."]]},
+ {t:'m',q:"What would you like for Christmas?",ideas:[["👕","Some new clothes."],["🎧","Some headphones."],["💄","Some makeup."]]},
+ {t:'y',q:"Your turn! Ask {B} one more question.",ideas:[["🎤","What's your favourite Christmas song?"],["🎁","What would you like for Christmas?"],["🦃","What's your favourite Christmas food?"]]},
+ {t:'m',q:"What are you looking forward to?",ideas:[["🎄","Christmas Day!"],["🎁","Opening my presents."],["🎉","Seeing my friends."]]}
+];
+const WRAP=[["#c8323c","#e8b64c"],["#f4f1ea","#c8323c"],["#2f6fa8","#fff"],["#e8b64c","#c8323c"],["#7a2a6a","#e8b64c"]];
+const BULB=["#ff4d4d","#ffd84d","#4dd2ff","#6cff6c","#ff7ae0"];
+const $=id=>document.getElementById(id);
+let i=0,done=Q.map(()=>null);  // null | 'own' | 'help'
+
+$('bulbs').innerHTML=Q.map((_,k)=>`<div class="bulb" id="b${k}" style="color:${BULB[k%BULB.length]}"></div>`).join('');
+
+function paint(){
+  const w=WRAP[i%WRAP.length];
+  $('box').style.background=w[0];$('lid').style.background=w[0];$('rib').style.background=w[1];
+  $('lid').style.filter='brightness(1.15)';
+}
+function render(){
+  const q=Q[i],mine=q.t==='m';
+  // present goes to the person who answers
+  $('present').className='present '+(mine?'R':'L');
+  $('whoL').classList.toggle('active',!mine);$('whoR').classList.toggle('active',mine);
+  $('asker').textContent=mine?`🎅 ${B} asks ${P}:`:`⭐ ${P}, your turn to ask!`;
+  $('qtext').textContent=q.q.replace('{B}',B);
+  $('whoL').textContent='🎅 '+B;$('whoR').textContent='⭐ '+P;
+  $('ownBtn').textContent=mine?"💡 I've got an answer!":"💡 I've got a question!";
+  $('choice').style.display='flex';$('ideas').style.display='none';$('sayit').style.display='none';$('after').style.display='none';
+  $('msg').textContent='';
+  $('layers').textContent=`🎁 ${Q.length-i} layers left`;
+  $('ideas').innerHTML=q.ideas.map((d,k)=>`<button class="idea" id="i${k}" onclick="pickIdea(${k})"><span class="e">${d[0]}</span>${d[1]}</button>`).join('');
+  Q.forEach((_,k)=>$('b'+k).classList.toggle('on',!!done[k]));
+  paint();
+}
+function ownAnswer(){
+  done[i]=done[i]||'own';
+  $('choice').style.display='none';$('ideas').style.display='none';$('sayit').style.display='none';
+  $('msg').textContent=Q[i].t==='m'?'🌟 Say your answer!':'🌟 Ask your question!';
+  $('after').style.display='block';
+}
+function showHelp(){$('ideas').style.display='flex';$('choice').style.display='none';}
+function pickIdea(k){
+  done[i]='help';
+  Q[i].ideas.forEach((_,j)=>$('i'+j).classList.toggle('sel',j===k));
+  const words=Q[i].ideas[k][1].split(' ');
+  const s=$('sayit');s.style.display='block';
+  s.innerHTML='🎤 '+words.map(w=>`<span>${w}</span>`).join(' ');
+  s.querySelectorAll('span').forEach((sp,n)=>setTimeout(()=>sp.classList.add('lit'),300+n*380));
+  setTimeout(()=>{$('after').style.display='block'},300+words.length*380);
+}
+function unwrap(){
+  $('after').style.display='none';
+  const p=$('present');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
+  $('b'+i).classList.add('on');chime();sparkle();
+  $('msg').textContent=Q[i].t==='m'?`🎅 Back to ${B}!`:`⭐ Listen to ${B}'s answer.`;
+  setTimeout(()=>{if(i<Q.length-1){i++;render()}else finish()},1400);
+}
+function back(){if(i>0){i--;render()}}
+function skip(){if(i<Q.length-1){i++;render()}else finish()}
+function sparkle(){
+  const r=$('present').getBoundingClientRect();
+  for(let k=0;k<10;k++){const s=document.createElement('div');s.className='spark';s.textContent=['✨','⭐','❄️'][k%3];
+    s.style.left=(r.left+r.width/2+window.scrollX)+'px';s.style.top=(r.top+r.height/2+window.scrollY)+'px';
+    const a=k/10*Math.PI*2;s.style.setProperty('--x',Math.cos(a)*110+'px');s.style.setProperty('--y',Math.sin(a)*90+'px');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+}
+function finish(){
+  $('game').style.display='none';
+  const own=done.filter(d=>d==='own').length,help=done.filter(d=>d==='help').length;
+  $('finish').style.display='block';
+  $('finish').innerHTML=`<div class="star">🌟</div><h2>${P}, you're a Christmas Chat Star!</h2>
+   <p style="font-size:1.3rem">The present is open! What a brilliant chat.</p>
+   <div class="stats"><div><b>${own}</b>My own words</div><div><b>${help}</b>With help</div><div><b>${own+help}</b>Lights on</div></div><br>
+   <button class="btn red" onclick="restart()">Play again 🎁</button>`;
+  Q.forEach((_,k)=>$('b'+k).classList.toggle('on',!!done[k]));
+  for(let k=0;k<40;k++)setTimeout(()=>{const c=document.createElement('div');c.className='confetti';
+    c.textContent=['🎉','⭐','❄️','🎄','🎁'][k%5];c.style.left=Math.random()*100+'vw';document.body.appendChild(c);setTimeout(()=>c.remove(),2700)},k*60);
+  [0,250,500].forEach(t=>setTimeout(chime,t));
+}
+function restart(){i=0;done=Q.map(()=>null);$('finish').style.display='none';$('game').style.display='block';render()}
+let ac;
+function chime(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    [784,988,1175,1568].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+      const t=ac.currentTime+k*.09;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.65)})}catch(e){}
+}
+let P='Me',B='Chat buddy';
+function startGame(){P=$('nP').value.trim()||'Me';B=$('nB').value.trim()||'Chat buddy';$('setup').style.display='none';render();}
+function openSetup(){$('nP').value=P==='Me'?'':P;$('nB').value=B==='Chat buddy'?'':B;$('setup').style.display='flex';}
+render();
+</script>
+</body>
+</html>
